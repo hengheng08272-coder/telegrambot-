@@ -1,13 +1,13 @@
 {
-  "name": "NINT ANIME",
-  "short_name": "NINT ANIME",
-  "description": "Stream the latest simulcasts, timeless classics, and exclusive anime originals — all in stunning quality, ad-free.",
+  "name": "Anajak Donghua",
+  "short_name": "Anajak Donghua",
+  "description": "Stream the latest donghua, timeless classics, and exclusive originals — all in stunning quality, ad-free.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0A0A0F",
-  "theme_color": "#0A0A0F",
+  "background_color": "#090A0F",
+  "theme_color": "#090A0F",
   "icons": [
     {
       "src": "/assets/images/icon-192.png",

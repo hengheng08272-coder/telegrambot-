@@ -17,7 +17,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 //                            (no query string)
 // Optional:
 //   TELEGRAM_BOT_USERNAME     - defaults to the handle inside MINIAPP_URL
-//   TELEGRAM_SUPPORT_USERNAME - the human to contact, default NintPlexminiapp
+//   TELEGRAM_SUPPORT_USERNAME - the human to contact, default AnajakDonghua
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

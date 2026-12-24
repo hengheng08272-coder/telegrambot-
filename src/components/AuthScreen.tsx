@@ -136,15 +136,15 @@ export default function AuthScreen({
           </button>
           <div className="flex items-center gap-2">
             <img
-              src="/assets/nintplex-logo.png"
-              alt="NINT ANIME"
+              src="/assets/images/anajak-logo.png"
+              alt="Anajak Donghua"
               className="h-8 w-8 drop-shadow-[0_0_14px_rgba(32,80,216,0.5)]"
             />
             <span
               className="text-lg font-black tracking-wider"
               style={{ fontFamily: '"Anton", "Battambang", Inter, sans-serif' }}
             >
-              NINT ANIME
+              Anajak Donghua
             </span>
           </div>
           <LanguageSwitcher lang={lang} onChange={setLang} />

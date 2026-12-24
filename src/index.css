@@ -14,57 +14,50 @@
 :root {
   color-scheme: dark;
 
-  /* Base surfaces, from deepest to most raised.
+  /* Imperial Obsidian base. Deep crimson velvet and imperial gold sit in
+     the palette: gold is the one colour that acts (Play, Subscribe, the
+     pay button), crimson is a quiet mark that does not ask to be pressed,
+     and champagne is reserved for emphasis text. */
+  --nv-bg-deep: #050507;
+  --nv-bg: #090A0F;
+  --nv-surface: #121018;
+  --nv-surface-2: #1A1522;
+  --nv-surface-3: #221A2E;
+  --nv-border: rgba(229, 184, 75, 0.22);
+  /* Hairlines are warm, not cool — a cool grey line on obsidian reads as
+     a scratch; a faint gold one reads as an edge of the frame. */
+  --nv-hairline: rgba(229, 184, 75, 0.16);
 
-     Midnight navy, not black. Every screen in this app is mostly poster
-     art — saturated reds, purples, teals, all of it — and a pure-black
-     ground makes those covers look like stickers dropped on nothing. A
-     blue-black ground sits under them instead: it reads as darker than
-     black to the eye at these levels, and it gives the whole app one
-     temperature so the chrome stops competing with the artwork. */
-  --nv-bg-deep: #060a14;
-  --nv-bg: #0a101e;
-  --nv-surface: #111a2e;
-  --nv-surface-2: #17223a;
-  --nv-surface-3: #1e2b48;
-  --nv-border: #26365a;
-  /* Hairlines are cool, not white — a white line on navy reads as a
-     scratch; a blue-grey one reads as an edge. */
-  --nv-hairline: rgba(146, 172, 224, 0.12);
-
-  /* Brand. One blue for anything that acts — Play, Subscribe, the pay
-     button in checkout — so the app and its payment flow are visibly the
-     same product, and the tappable thing never competes with the reds
-     and oranges in the artwork. Red is demoted to the quiet marks that
-     are NOT actions ("ongoing", section icons, Coming Soon): it still
-     catches the eye, but nothing red asks to be pressed. Gold is left
-     with exactly one job: VIP. */
-  --nv-primary: #2050d8;
-  --nv-primary-light: #4e86ff;
-  --nv-primary-dark: #0e2560;
-  --nv-accent: #e6231f;
-  --nv-accent-soft: rgba(230, 35, 31, 0.14);
-  --nv-indigo: #e6231f;
-  --nv-indigo-light: #ff6b60;
-  --nv-gold: #f5c563;
-  --nv-gold-light: #ffe7b0;
-  --nv-gold-dark: #b98430;
+  /* Brand. One imperial gold for anything that acts, so the app and its
+     payment flow are visibly the same product. Crimson velvet is demoted
+     to the quiet marks that are NOT actions ("ongoing", section icons,
+     Coming Soon): it catches the eye, but nothing red asks to be pressed. */
+  --nv-primary: #E5B84B;
+  --nv-primary-light: #F6D365;
+  --nv-primary-dark: #B88A2A;
+  --nv-accent: #9E1B24;
+  --nv-accent-soft: rgba(158, 27, 36, 0.16);
+  --nv-indigo: #9E1B24;
+  --nv-indigo-light: #C9353F;
+  --nv-gold: #E5B84B;
+  --nv-gold-light: #FCE8A6;
+  --nv-gold-dark: #B88A2A;
 
   /* Text */
-  --nv-text: #eef1f8;
-  --nv-text-muted: #9aa4bd;
-  --nv-text-dim: #6a7591;
+  --nv-text: #F5F1E8;
+  --nv-text-muted: #A8A29E;
+  --nv-text-dim: #6B6560;
 
   /* Status */
-  --nv-success: #2fd98c;
-  --nv-warning: #ffc24d;
-  --nv-error: #ff6b60;
+  --nv-success: #2FD98C;
+  --nv-warning: #FFC24D;
+  --nv-error: #FF6B60;
 
   /* Elevation */
-  --nv-shadow-card: 0 10px 30px rgba(4, 2, 3, 0.6);
-  --nv-shadow-elevated: 0 24px 60px rgba(4, 2, 3, 0.72);
-  --nv-glow-primary: 0 0 34px rgba(32, 80, 216, 0.3);
-  --nv-glow-gold: 0 0 28px rgba(245, 197, 99, 0.28);
+  --nv-shadow-card: 0 10px 30px rgba(3, 1, 2, 0.6);
+  --nv-shadow-elevated: 0 24px 60px rgba(3, 1, 2, 0.72);
+  --nv-glow-primary: 0 0 34px rgba(229, 184, 75, 0.3);
+  --nv-glow-gold: 0 0 28px rgba(229, 184, 75, 0.28);
 
   /* Safe-area insets, so bars can sit flush against the notch/home bar */
   --nv-safe-top: env(safe-area-inset-top, 0px);
@@ -399,6 +392,32 @@ h3 {
   100% {
     transform: translateX(100%);
   }
+}
+
+/* Ink-wash / cloud texture used by the app background — a faint,
+   non-repeating tile so the obsidian ground never reads as flat black.
+   Pointer parallax is applied in HomeScreen via transform translate. */
+.ink-wash {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% 10%, rgba(158, 27, 36, 0.20), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 25%, rgba(229, 184, 75, 0.14), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(158, 27, 36, 0.10), transparent 75%);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Gold hairline that follows the icon-wash — the default border used
+   across the app instead of white/20. */
+.frame-gold {
+  box-shadow: 0 0 0 1px rgba(229, 184, 75, 0.22);
+}
+
+/* Poster tap feedback: 2:3 covers lift only with a real mouse; on touch
+   this is scoped out via the Tailwind hover variant in Tailwind config. */
+.poster-frame {
+  box-shadow: 0 0 0 1px rgba(229, 184, 75, 0.12), 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
 /* Rotating gradient ring used behind the promo / lucky-draw popup cards to

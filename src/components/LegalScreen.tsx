@@ -54,7 +54,7 @@ export default function LegalScreen({ onBack }: Props) {
           isKh ? (
             <div className="space-y-4 text-sm leading-relaxed text-white/70">
               <p>
-                NINT ANIME ជា Mini App ដែលដំណើរការក្នុង Telegram។ គ្រប់គ្នាអាចបើក app និង
+                Anajak Donghua ជា Mini App ដែលដំណើរការក្នុង Telegram។ គ្រប់គ្នាអាចបើក app និង
                 មើលខ្លឹមសារ free បាន ដោយមិនចាំបាច់ join group ណាមួយឡើយ។ សិទ្ធិចូលប្រើប្រាស់
                 ខ្លឹមសារ VIP ត្រូវបានគ្រប់គ្រងដោយ subscription ភ្ជាប់ជាមួយ Telegram account
                 របស់អ្នក — មិនមែនដោយ membership ក្នុង group ណាមួយទេ។
@@ -78,7 +78,7 @@ export default function LegalScreen({ onBack }: Props) {
           ) : (
             <div className="space-y-4 text-sm leading-relaxed text-white/70">
               <p>
-                NINT ANIME is a Telegram Mini App open to anyone — no group join is required
+                Anajak Donghua is a Telegram Mini App open to anyone — no group join is required
                 to use the app or watch free content. Access to VIP content is controlled by
                 your subscription, tied to your Telegram account, not by group membership.
               </p>

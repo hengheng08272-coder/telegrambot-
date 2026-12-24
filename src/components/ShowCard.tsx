@@ -88,6 +88,7 @@ export default function ShowCard({
   displayTitle,
 }: ShowCardProps) {
   const [loaded, setLoaded] = useState(false);
+  const [posterBroken, setPosterBroken] = useState(false);
   const tiltRef = useRef<HTMLDivElement>(null);
   const { lang } = useLang();
   const t = appText[lang];
@@ -214,21 +215,29 @@ export default function ShowCard({
             large ? 'shadow-[0_18px_46px_rgba(0,0,0,0.7)]' : 'shadow-[0_6px_18px_rgba(0,0,0,0.5)]'
           }`}
         >
-          {!loaded && <div className="absolute inset-0 skeleton-shimmer bg-[#151926]" />}
-          <img
-            src={show.poster_url ?? ''}
-            alt={show.title}
-            loading="lazy"
-            decoding="async"
-            // The box is already `aspect-[2/3]`, so these do not affect
-            // layout — they tell the browser the intrinsic ratio before
-            // the bytes arrive, which is what stops a rail from
-            // reflowing card by card as its posters decode.
-            width={600}
-            height={900}
-            onLoad={() => setLoaded(true)}
-            className={`h-full w-full object-cover ${loaded ? 'img-fade loaded' : 'img-fade'}`}
-          />
+          {!loaded && !posterBroken && <div className="absolute inset-0 skeleton-shimmer bg-[#151926]" />}
+          {posterBroken || !show.poster_url ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#1D0B10] to-[#090A0F] p-3 text-center">
+              <svg viewBox="0 0 64 96" className="h-16 w-12 text-[#E5B84B]/40" aria-hidden>
+                <rect x="4" y="4" width="56" height="88" rx="6" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M4 28 L60 28 M4 60 L60 60" stroke="currentColor" strokeWidth="1" opacity="0.5" />
+                <text x="32" y="52" textAnchor="middle" fontFamily='"Kantumruy Pro",system-ui,sans-serif' fontSize="14" fontWeight="900" fill="currentColor">AD</text>
+              </svg>
+              <span className="line-clamp-2 text-[10px] font-bold leading-tight text-[#A8A29E]">{show.title}</span>
+            </div>
+          ) : (
+            <img
+              src={show.poster_url}
+              alt={show.title}
+              loading="lazy"
+              decoding="async"
+              width={600}
+              height={900}
+              onLoad={() => setLoaded(true)}
+              onError={() => setPosterBroken(true)}
+              className={`h-full w-full object-cover ${loaded ? 'img-fade loaded' : 'img-fade'}`}
+            />
+          )}
           {/* Bottom gradient — only where something is actually printed
               over the art. An unranked cover carries nothing down there
               any more, so darkening it was dimming the artwork for no

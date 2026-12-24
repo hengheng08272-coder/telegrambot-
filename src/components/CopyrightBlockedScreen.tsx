@@ -1,6 +1,6 @@
 import { ShieldAlert } from 'lucide-react';
 
-const LOGO_URL = '/assets/nintplex-logo.png';
+const LOGO_URL = '/assets/images/anajak-logo.png';
 
 interface Props {
   /** Optional note the admin attached when blocking this viewer — not
@@ -22,7 +22,7 @@ export default function CopyrightBlockedScreen({ reason: _reason }: Props) {
       <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#E6231F]/10 blur-3xl" />
 
       <div className="relative w-full max-w-sm rounded-[28px] border border-[#E6231F]/20 bg-[#0E1017]/90 p-8 text-center backdrop-blur-xl">
-        <img src={LOGO_URL} alt="NINT ANIME" className="mx-auto mb-5 h-14 w-14 object-contain opacity-70" />
+        <img src={LOGO_URL} alt="Anajak Donghua" className="mx-auto mb-5 h-14 w-14 object-contain opacity-70" />
 
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E6231F]/10">
           <ShieldAlert className="h-7 w-7 text-[#E6231F]" />

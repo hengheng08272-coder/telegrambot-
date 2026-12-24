@@ -1,4 +1,4 @@
-const DEFAULT_SUPPORT_MESSAGE = 'សូមអរគុណដល់សមាជិកគ្រប់រូបដែលគាំទ្រ Nint Anime 💜  ·  ';
+const DEFAULT_SUPPORT_MESSAGE = 'សូមអរគុណដល់សមាជិកគ្រប់រូបដែលគាំទ្រ Anajak Donghua 💜  ·  ';
 
 interface SupporterTickerProps {
   /** Title of the current #1 trending show, when known — rendered as a

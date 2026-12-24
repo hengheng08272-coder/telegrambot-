@@ -27,6 +27,7 @@ import {
 import type { Show, ShowWithGenres, Genre } from '@/lib/types';
 import { fetchAllShows, fetchGenres, fetchTickerMessage, fetchShowEpisodeInfo, errorMessage, type ShowEpisodeInfo } from '@/lib/api';
 import ShowCard from '@/components/ShowCard';
+import BrandLogo from '@/components/BrandLogo';
 import Badge, { type BadgeTone } from '@/components/Badge';
 import MovieCard from '@/components/MovieCard';
 import { FALLBACK_PRICING, fetchMoviePricing, type MoviePricing } from '@/lib/moviePurchase';
@@ -489,26 +490,29 @@ export default function HomeScreen({
             appears once the bar goes solid, so it never competes with the
             hero art underneath. */}
         <div
-          className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#E8A33D]/50 to-transparent transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F6D365]/50 to-transparent transition-opacity duration-300 ${
             heroVisible && !scrolled ? 'opacity-0' : 'opacity-100'
           }`}
           aria-hidden
         />
         <div className="no-scrollbar mx-auto flex max-w-[1400px] flex-nowrap items-center gap-3 overflow-x-auto px-2.5 py-2.5 sm:gap-5 sm:px-8 sm:py-3">
+          {/* Brand mark — Anajak Donghua. Compact, never crowds the avatar. */}
+          <BrandLogo size={26} showWordmark className="hidden shrink-0 sm:flex" />
+          <BrandLogo size={24} className="shrink-0 sm:hidden" />
           {/* Identity — avatar + username, borderless at rest. The
               Telegram app-icon button that used to sit here was removed
-              earlier: Telegram already prints "NINTANIME mini app" above,
+              earlier: Telegram already prints "Anajak Donghua mini app" above,
               so it was a third piece of branding pushing the person's own
               name off-screen on narrow phones. */}
           <button
             onClick={onOpenProfile}
             aria-label={t.navAccount}
-            className="flex shrink-0 items-center gap-1.5 rounded-full py-1 pr-1 transition hover:bg-white/[0.04] sm:gap-2"
+            className="flex shrink-0 items-center gap-1.5 rounded-full py-1 pr-1 transition hover:bg-[#F5F1E8]/[0.04] sm:gap-2"
           >
             <div className={`relative h-7 w-7 shrink-0 rounded-full sm:h-8 sm:w-8 ${subscribed ? 'shadow-glow-gold' : ''}`}>
               <div
                 className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full ring-2 ${
-                  subscribed ? 'ring-[#F5C563]' : 'ring-white/20'
+                  subscribed ? 'ring-[#F5C563]' : 'ring-[#E5B84B]/30'
                 }`}
               >
                 {telegramProfile?.photoUrl ? (
@@ -588,17 +592,17 @@ export default function HomeScreen({
           <button
             onClick={() => setSearchOpen(true)}
             aria-label={t.navSearch}
-            className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 transition hover:bg-white/5 hover:text-white sm:hidden"
+            className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#A8A29E] transition hover:bg-white/5 hover:text-[#F5F1E8] sm:hidden"
           >
             <Search className="h-4 w-4" />
           </button>
           <div className="relative hidden shrink-0 sm:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6A7591]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-44 rounded-full border border-white/10 bg-white/[0.04] py-2 pl-9 pr-4 text-sm text-white placeholder-white/40 outline-none transition focus:w-60 focus:border-[#E8A33D]/50 focus:bg-white/[0.07]"
+              className="w-44 rounded-full border border-white/10 bg-[#F5F1E8]/[0.04] py-2 pl-9 pr-4 text-sm text-white placeholder-white/40 outline-none transition focus:w-60 focus:border-[#E8A33D]/50 focus:bg-white/[0.07]"
             />
           </div>
 
@@ -619,7 +623,7 @@ export default function HomeScreen({
             onClick={openAdminChat}
             aria-label={`${t.supportLabel ?? 'Support'} @${getAdminUsername()}`}
             title={`${t.supportLabel ?? 'Support'} · @${getAdminUsername()}`}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 transition hover:bg-[#4E86FF]/10 hover:text-[#8FB4FF] active:scale-90"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#A8A29E] transition hover:bg-[#4E86FF]/10 hover:text-[#8FB4FF] active:scale-90"
           >
             <Headset className="h-[18px] w-[18px]" />
           </button>
@@ -720,7 +724,7 @@ export default function HomeScreen({
               <h2 className="text-xl font-bold">{viewAll.title}</h2>
             </div>
             {viewAll.shows.length === 0 ? (
-              <p className="py-20 text-center text-[#6A7591]">{t.noResults}</p>
+              <p className="py-20 text-center text-[#A8A29E]">{t.noResults}</p>
             ) : viewAll.movies ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {viewAll.shows.map((s) => (
@@ -739,10 +743,10 @@ export default function HomeScreen({
           <section className="pt-4">
             <h2 className="mb-5 text-xl font-bold">
               {t.resultsFor} &ldquo;{query}&rdquo;{' '}
-              <span className="text-[#6A7591]">({filteredShows.length})</span>
+              <span className="text-[#A8A29E]">({filteredShows.length})</span>
             </h2>
             {filteredShows.length === 0 ? (
-              <p className="py-20 text-center text-[#6A7591]">{t.noResults}</p>
+              <p className="py-20 text-center text-[#A8A29E]">{t.noResults}</p>
             ) : (
               <div className="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
                 {filteredShows.map((s) => (
@@ -816,7 +820,7 @@ export default function HomeScreen({
                       onClick={() => setViewAll({ title: t.navMovies, shows: movieRow, movies: true })}
                       aria-label={t.viewAll}
                       title={t.viewAll}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9AA4BD] transition hover:bg-white/5 hover:text-white"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9AA4BD] transition hover:bg-white/5 hover:text-[#F5F1E8]"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -1001,7 +1005,7 @@ export default function HomeScreen({
         )}
       </main>
 
-      <footer className="relative z-10 flex flex-col items-center gap-2 border-t border-white/5 px-4 pb-24 pt-8 text-center text-xs text-[#6A7591] sm:px-8 sm:pb-8">
+      <footer className="relative z-10 flex flex-col items-center gap-2 border-t border-white/5 px-4 pb-24 pt-8 text-center text-xs text-[#A8A29E] sm:px-8 sm:pb-8">
         <span>{t.footerTagline}</span>
         {onOpenLegal && (
           <button onClick={onOpenLegal} className="underline decoration-white/20 underline-offset-2 transition hover:text-[#9AA4BD]">
@@ -1015,7 +1019,7 @@ export default function HomeScreen({
       {searchOpen && (
         <div className="fixed inset-0 z-[60] bg-app md:hidden">
           <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
-            <Search className="h-5 w-5 text-[#6A7591]" />
+            <Search className="h-5 w-5 text-[#A8A29E]" />
             <input
               autoFocus
               value={query}
@@ -1028,7 +1032,7 @@ export default function HomeScreen({
                 setSearchOpen(false);
                 setQuery('');
               }}
-              className="rounded-full p-1.5 text-[#9AA4BD] transition hover:text-white"
+              className="rounded-full p-1.5 text-[#9AA4BD] transition hover:text-[#F5F1E8]"
               aria-label="Close search"
             >
               <X className="h-5 w-5" />
@@ -1037,7 +1041,7 @@ export default function HomeScreen({
           <div className="h-[calc(100%-65px)] overflow-y-auto px-4 py-4">
             {query.trim() ? (
               filteredShows.length === 0 ? (
-                <p className="py-20 text-center text-[#6A7591]">{t.noResults}</p>
+                <p className="py-20 text-center text-[#A8A29E]">{t.noResults}</p>
               ) : (
                 <div className="grid grid-cols-3 gap-x-3 gap-y-5">
                   {filteredShows.map((s) => (
@@ -1068,7 +1072,7 @@ export default function HomeScreen({
             ) : (
               <div className="flex flex-col items-center gap-3 py-20 text-center">
                 <Search className="h-10 w-10 text-white/20" />
-                <p className="text-sm text-[#6A7591]">{t.searchHint}</p>
+                <p className="text-sm text-[#A8A29E]">{t.searchHint}</p>
               </div>
             )}
           </div>
@@ -1453,7 +1457,7 @@ function CoverflowHero({
             <p className="mt-0.5 truncate text-[11px] font-semibold text-[#9AA4BD] sm:text-xs">{heroGenre}</p>
           )}
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-white/70 sm:text-xs">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-[#A8A29E] sm:text-xs">
             <span className="flex items-center gap-1 text-[#F5C563]">
               <Star className="h-2.5 w-2.5 fill-[#F5C563] sm:h-3 sm:w-3" /> {Number(hero.rating).toFixed(1)}
             </span>
@@ -1470,7 +1474,7 @@ function CoverflowHero({
                 </span>
               </span>
             )}
-            <span className="rounded border border-white/20 px-1.5 py-0.5 text-[9.5px] font-medium uppercase text-white/70 sm:text-[11px]">
+            <span className="rounded border border-white/20 px-1.5 py-0.5 text-[9.5px] font-medium uppercase text-[#A8A29E] sm:text-[11px]">
               {hero.type === 'movie' ? t.movie : t.series}
             </span>
             {/* "Ongoing" — same red pill as the Show Detail
@@ -1684,19 +1688,19 @@ function BottomNavItem({ icon, label, active, onClick, highlight }: BottomNavIte
     <button
       onClick={onClick}
       className={`relative flex flex-1 flex-col items-center gap-1 py-2.5 transition ${
-        active ? 'text-[#F5C16B]' : highlight ? 'text-[#F5C16B]' : 'text-[#9AA4BD] active:text-white/80'
+        active ? 'text-[#E5B84B]' : highlight ? 'text-[#E5B84B]' : 'text-[#9AA4BD] active:text-white/80'
       }`}
     >
       {active && (
         <span
-          className="pointer-events-none absolute inset-x-4 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#E8A33D] to-transparent"
+          className="pointer-events-none absolute inset-x-4 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F6D365] to-transparent"
           aria-hidden
         />
       )}
       <span className="relative">
         {icon}
         {highlight && !active && (
-          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#F5C16B] shadow-[0_0_6px_rgba(78,134,255,0.9)]" aria-hidden />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#E5B84B] shadow-[0_0_6px_rgba(229,184,75,0.9)]" aria-hidden />
         )}
       </span>
       {/* 9.5px is small enough that a clipped Khmer vowel reads as a
@@ -1733,13 +1737,13 @@ function NavLink({ label, active, onClick, highlight }: NavLinkProps) {
         active
           ? 'font-display font-bold tracking-wide text-white'
           : highlight
-            ? 'font-bold text-[#F5C16B]'
-            : 'font-semibold text-white/50 hover:text-white/80'
+            ? 'font-bold text-[#E5B84B]'
+            : 'font-semibold text-white/50 hover:text-[#F5F1E8]/80'
       }`}
     >
       {label}
       {highlight && !active && (
-        <span className="absolute -right-2 top-0.5 h-1.5 w-1.5 rounded-full bg-[#F5C16B] shadow-[0_0_6px_rgba(78,134,255,0.9)]" aria-hidden />
+        <span className="absolute -right-2 top-0.5 h-1.5 w-1.5 rounded-full bg-[#E5B84B] shadow-[0_0_6px_rgba(229,184,75,0.9)]" aria-hidden />
       )}
       {active && (
         <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#F5C16B] to-[#E8A33D] shadow-[0_0_10px_rgba(232, 163, 61,0.8)]" />
@@ -1993,7 +1997,7 @@ function RailRow({
             onClick={onViewAll}
             aria-label={viewAllLabel}
             title={viewAllLabel}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9AA4BD] transition hover:bg-white/5 hover:text-white"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9AA4BD] transition hover:bg-white/5 hover:text-[#F5F1E8]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

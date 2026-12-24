@@ -77,7 +77,7 @@ type Step = 'pick' | 'confirm' | 'pay';
 // The NintPlex mark. The old NINT ANIME logo is left in place as a file
 // so nothing that still points at it 404s, but every screen the viewer
 // actually meets now carries the new one.
-const LOGO_SRC = '/assets/images/nintplex-logo.png';
+const LOGO_SRC = '/assets/images/anajak-logo.png';
 
 // How long one payment ticket stays open while the ABA auto-confirm
 // webhook listens for a matching bank notification. When this hits zero
@@ -808,7 +808,7 @@ export default function SubscriptionModal({
             className="text-[20px] leading-none text-[color:var(--co-text)]"
             style={{ fontFamily: 'var(--co-font-display)', letterSpacing: '0.02em' }}
           >
-            NINT<span style={{ color: '#E6231F' }}>PLEX</span>
+            ANAJAKDONGHUA
           </span>
         </span>
         <span className="h-10 w-10" />

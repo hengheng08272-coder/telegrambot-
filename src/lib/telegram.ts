@@ -133,7 +133,7 @@ export async function inviteFriend(): Promise<'shared' | 'copied' | 'failed' | '
   const groupLink = import.meta.env.VITE_TELEGRAM_GROUP_LINK as string | undefined;
   if (!groupLink) return 'not_configured';
 
-  const text = 'ចូលរួម NINT ANIME VIP ដើម្បីមើលរឿងចិនកម្សាន្តគ្មានដែនកំណត់!';
+  const text = 'ចូលរួម Anajak Donghua VIP ដើម្បីមើលដុងហួរគ្មានដែនកំណត់!';
   const tg = getTelegramWebApp();
   if (tg?.openTelegramLink) {
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(groupLink)}&text=${encodeURIComponent(text)}`;
@@ -173,7 +173,7 @@ export function getSupportLink(): string | null {
 // is unset is worse than no button at all: nobody ever finds out it was
 // meant to be there. Set VITE_TELEGRAM_ADMIN_USERNAME (no @) to point it
 // somewhere else.
-const DEFAULT_ADMIN_USERNAME = 'NintPlexminiapp';
+const DEFAULT_ADMIN_USERNAME = 'AnajakDonghua';
 
 export function getAdminUsername(): string {
   const configured = (import.meta.env.VITE_TELEGRAM_ADMIN_USERNAME as string | undefined) ?? '';
@@ -264,7 +264,7 @@ export async function shareReferralLink(): Promise<'shared' | 'copied' | 'failed
   const link = getReferralLink();
   if (!link) return 'not_configured';
 
-  const text = 'ចូលរួមទស្សនា Anime HD ភាសាខ្មែរ ជាមួយខ្ញុំនៅ NINT ANIME!';
+  const text = 'ចូលរួមទស្សនា Donghua HD ភាសាខ្មែរ ជាមួយខ្ញុំនៅ Anajak Donghua!';
   const tg = getTelegramWebApp();
   if (tg?.openTelegramLink) {
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;

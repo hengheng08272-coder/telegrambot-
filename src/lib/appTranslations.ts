@@ -61,7 +61,7 @@ export const appText = {
     completedTag: 'Complete',
     viewAll: 'View All',
     allShowsTitle: 'All Shows',
-    footerTagline: '© 2026 NINT ANIME — Stream · Discover · Obsess',
+    footerTagline: '© 2027 Anajak Donghua — មើល · ស្វែងរក · ចូលចិត្ត',
 
     // Profile screen
     myProfile: 'MY PROFILE',
@@ -100,7 +100,7 @@ export const appText = {
     aboutUs: 'About Us',
     aboutUsSubtitle: 'App info and version',
     aboutUsBody:
-      'NINT ANIME is a home-grown streaming app bringing you subbed and dubbed anime with fast, reliable playback. Built with love for the community — thank you for being a part of it.',
+      'Anajak Donghua is a home-grown streaming app bringing you subbed and dubbed donghua with fast, reliable playback. Built with love for the community — thank you for being a part of it.',
     appVersion: 'App version',
     contactUs: 'Contact us',
 
@@ -199,7 +199,7 @@ export const appText = {
     // Subscription modal
     // The modal header carries the brand, not a restatement of the
     // button that opened it — the screen underneath already said VIP.
-    subGoPremium: 'NintPlex',
+    subGoPremium: 'Anajak VIP',
     subTagline: 'Unlimited episodes · Zero ads · Instant unlock',
     sub1Month: '1 Month',
     sub2Months: '2 Months',
@@ -569,7 +569,7 @@ export const appText = {
     completedTag: 'ចប់',
     viewAll: 'មើលទាំងអស់',
     allShowsTitle: 'រឿងទាំងអស់',
-    footerTagline: '© ២០២៦ NINT ANIME — មើល · ស្វែងរក · ចូលចិត្ត',
+    footerTagline: '© ២០២៧ Anajak Donghua — មើល · ស្វែងរក · ចូលចិត្ត',
 
     // Profile screen
     myProfile: 'ប្រវត្តិរូបរបស់ខ្ញុំ',
@@ -608,7 +608,7 @@ export const appText = {
     aboutUs: 'អំពីយើង',
     aboutUsSubtitle: 'ព័ត៌មានកម្មវិធី និងកំណែ',
     aboutUsBody:
-      'NINT ANIME ជាកម្មវិធីស្ទ្រីមម្ដងក្នុងស្រុក ដែលនាំមកជូននូវអានីមេប្រកបដោយគុណភាព ទាំងបទបកប្រែ និងសំឡេងខ្មែរ ជាមួយការចាក់លឿន និងអាចទុកចិត្តបាន។ សូមអរគុណដែលបានគាំទ្រពួកយើង។',
+      'Anajak Donghua ជាកម្មវិធីស្ទ្រីមម្ដងក្នុងស្រុក ដែលនាំមកជូននូវដុងហួរប្រកបដោយគុណភាព ទាំងបទបកប្រែ និងសំឡេងខ្មែរ ជាមួយការចាក់លឿន និងអាចទុកចិត្តបាន។ សូមអរគុណដែលបានគាំទ្រពួកយើង។',
     appVersion: 'កំណែកម្មវិធី',
     contactUs: 'ទាក់ទងយើង',
 
@@ -701,7 +701,7 @@ export const appText = {
     resume: 'បន្ត',
 
     // Subscription modal
-    subGoPremium: 'NintPlex',
+    subGoPremium: 'Anajak VIP',
     subTagline: 'មើលគ្មានដែនកំណត់ · គ្មានពាណិជ្ជកម្ម · ដោះសោភ្លាមៗ',
     sub1Month: '១ ខែ',
     sub2Months: '២ ខែ',

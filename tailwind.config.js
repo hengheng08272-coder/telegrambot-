@@ -9,68 +9,69 @@ export default {
       screens: {
         xs: '380px',
       },
-      // Semantic names for the "Neon Streaming" dark theme (see theme.ts
-      // and the --nv-* custom properties in src/index.css). New UI should
-      // reach for these — `bg-surface`, `text-muted`, `border-hairline` —
-      // instead of pasting hex values into arbitrary-value classes.
+      // Semantic names for the "Imperial Obsidian" theme (see theme.ts and
+      // the --nv-* custom properties in src/index.css). New UI should reach
+      // for these instead of pasting hex values into arbitrary classes.
       colors: {
         base: {
-          DEFAULT: '#0A101E',
-          deep: '#060A14',
+          DEFAULT: '#090A0F',
+          deep: '#050507',
         },
         surface: {
-          DEFAULT: '#111A2E',
-          light: '#17223A',
-          hover: '#1E2B48',
+          DEFAULT: '#121018',
+          light: '#1A1522',
+          hover: '#221A2E',
         },
-        hairline: 'rgba(146,172,224,0.12)',
-        // One blue for anything that acts, app and checkout alike.
+        hairline: 'rgba(229,184,75,0.16)',
+        // One imperial gold for anything that acts, app and checkout alike.
         brand: {
-          DEFAULT: '#2050D8',
-          light: '#4E86FF',
-          dark: '#0E2560',
+          DEFAULT: '#E5B84B',
+          light: '#F6D365',
+          dark: '#B88A2A',
         },
-        // Quiet marks that are not actions — "ongoing", section icons,
-        // Coming Soon. Red earns attention without being tappable.
+        // Crimson velvet — quiet marks that are not actions ("ongoing",
+        // section icons, Coming Soon). Crimson earns attention without
+        // being tappable.
         accent: {
-          DEFAULT: '#E6231F',
-          light: '#FF6B60',
+          DEFAULT: '#9E1B24',
+          light: '#C9353F',
         },
-        indigo: {
-          brand: '#E6231F',
-          light: '#FF6B60',
-        },
-        // Gold has exactly one job left: VIP.
+        // Gold has exactly two jobs left: primary action and VIP.
         gold: {
-          DEFAULT: '#F5C563',
-          light: '#FFE7B0',
-          dark: '#B98430',
+          DEFAULT: '#E5B84B',
+          light: '#FCE8A6',
+          dark: '#B88A2A',
         },
-        muted: '#9AA4BD',
-        dim: '#6A7591',
+        champagne: '#FCE8A6',
+        muted: '#A8A29E',
+        dim: '#6B6560',
+        deepCrimson: '#1D0B10',
       },
       fontFamily: {
-        khmer: ['Battambang', 'Khmer OS Battambang', 'system-ui', 'sans-serif'],
-        display: ['Anton', 'Battambang', 'Poppins', 'system-ui', 'sans-serif'],
+        khmer: ['"Noto Sans Khmer"', '"Kantumruy Pro"', 'system-ui', 'sans-serif'],
+        display: ['"Kantumruy Pro"', '"Noto Sans Khmer"', 'Poppins', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         card: '12px',
         sheet: '18px',
       },
       boxShadow: {
-        card: '0 10px 30px rgba(4,8,18,0.6)',
-        elevated: '0 24px 60px rgba(4,8,18,0.72)',
-        glow: '0 0 34px rgba(32,80,216,0.3)',
-        'glow-gold': '0 0 28px rgba(245,197,99,0.28)',
+        card: '0 10px 30px rgba(3,1,2,0.6)',
+        elevated: '0 24px 60px rgba(3,1,2,0.72)',
+        glow: '0 0 34px rgba(229,184,75,0.3)',
+        'glow-gold': '0 0 28px rgba(229,184,75,0.28)',
+        'glow-crimson': '0 0 28px rgba(158,27,36,0.32)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #2050D8 0%, #1A3FAE 55%, #0E2560 100%)',
-        'vip-gradient': 'linear-gradient(135deg, #FFE7B0, #F5C563 45%, #B98430)',
+        'brand-gradient': 'linear-gradient(135deg, #F6D365 0%, #E5B84B 45%, #B88A2A 100%)',
+        'vip-gradient': 'linear-gradient(135deg, #FCE8A6, #E5B84B 45%, #B88A2A)',
+        'crimson-gradient': 'linear-gradient(135deg, #9E1B24 0%, #1D0B10 100%)',
+        'aura': 'radial-gradient(ellipse at 20% 0%, rgba(158,27,36,0.25) 0%, rgba(9,10,15,0) 55%), radial-gradient(ellipse at 80% 10%, rgba(229,184,75,0.18) 0%, rgba(9,10,15,0) 60%)',
       },
       keyframes: {
         'glow-pulse': {
-          '0%, 100%': { boxShadow: '0 0 0 0 rgba(32,80,216,0.45)' },
-          '50%': { boxShadow: '0 0 0 8px rgba(32,80,216,0)' },
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(229,184,75,0.45)' },
+          '50%': { boxShadow: '0 0 0 8px rgba(229,184,75,0)' },
         },
         'badge-pop': {
           '0%': { transform: 'scale(0.6)', opacity: '0' },
