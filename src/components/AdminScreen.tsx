@@ -138,6 +138,22 @@ interface BulkParseResult {
  *                   lines were pasted. The fallback for links whose paths
  *                   carry no usable number at all.
  */
+// Builds the next episode's link from an earlier one:
+// ".../EP172.mp4" -> ".../EP173.mp4". Only an "EP<number>" marker or an
+// all-number file name is changed, so other digits in the address (show
+// names, %E1%9E encodings) stay as they are. Returns '' when unsure.
+function guessEpisodeUrl(url: string, from: number, to: number): string {
+  const pad = (digits: string) => String(to).padStart(digits.startsWith('0') ? digits.length : 1, '0');
+  const marked = [...url.matchAll(new RegExp(`(ep(?:isode)?[-_ ]?)(0*${from})(?!\\d)`, 'gi'))].pop();
+  if (marked) {
+    const at = marked.index! + marked[1].length;
+    return url.slice(0, at) + pad(marked[2]) + url.slice(at + marked[2].length);
+  }
+  const bare = url.match(new RegExp(`/(0*${from})(\\.\\w+)(\\?.*)?$`));
+  if (bare) return url.slice(0, bare.index! + 1) + pad(bare[1]) + bare[2] + (bare[3] ?? '');
+  return '';
+}
+
 type BulkNumbering = 'keep' | 'renumber-sorted' | 'renumber-order';
 
 const EP_IN_PATH = /\/ep-(\d+)(?:\/|$)/i;
@@ -404,11 +420,20 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
     .map((x) => x.show);
 
   const addEpisodeRef = useRef<HTMLDivElement | null>(null);
+  // A link that failed its check once; pressing Add again saves it anyway.
+  const unverifiedUrl = useRef('');
 
   // Shared "jump to this show and open a pre-filled Add Episode form"
   // action — used by both the per-show Add Episode button and the
   // Continue Posting quick-picker above the list, so the two paths never
   // drift out of sync on how the next episode number/season is computed.
+  const suggestUrl = (show: ShowWithEpisodes, to: number) => {
+    const prev = show.episodes
+      .filter((ep) => ep.episode_number < to && ep.video_url?.startsWith('http'))
+      .sort((a, b) => b.episode_number - a.episode_number)[0];
+    return prev?.video_url ? guessEpisodeUrl(prev.video_url, prev.episode_number, to) : '';
+  };
+
   const openAddEpisodeFor = (show: ShowWithEpisodes) => {
     const nextNumber = show.episodes.reduce((max, ep) => Math.max(max, ep.episode_number), 0) + 1;
     setNewEp({
@@ -417,7 +442,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
       title: show.type === 'movie' ? '' : `Episode ${nextNumber}`,
       description: '',
       duration: '',
-      video_url: '',
+      video_url: show.type === 'movie' ? '' : suggestUrl(show, nextNumber),
     });
     setFocusedShowId(show.id);
     setAddEpOpen(show.id);
@@ -588,6 +613,14 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
     let durationMinutes = newEp.duration ? parseInt(newEp.duration) : null;
     if (!durationMinutes && newEp.video_url.trim()) {
       durationMinutes = await detectDurationMinutes(newEp.video_url);
+      // Never publish a guessed link to a file that isn't uploaded yet.
+      const url = newEp.video_url.trim();
+      if (!durationMinutes && /\.(mp4|webm|mov)(\?|$)/i.test(url) && unverifiedUrl.current !== url) {
+        unverifiedUrl.current = url;
+        setBusy(false);
+        setError(`Episode ${epNumber}: video did not load. Check that the file is uploaded, or press Add again to save anyway.`);
+        return;
+      }
     }
 
     const { error } = await supabase.from('episodes').insert({
@@ -618,7 +651,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
         title: `Episode ${epNumber + 1}`,
         description: '',
         duration: '',
-        video_url: '',
+        video_url: guessEpisodeUrl(newEp.video_url.trim(), epNumber, epNumber + 1),
       });
     }
     await loadShows();
@@ -1539,6 +1572,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                         {focusedShow.type === 'movie' ? 'Cancel' : 'Done'}
                       </button>
                     </div>
+                    {error && <p role="alert" className="text-[11px] font-semibold text-[#FF6B60]">{error}</p>}
                     {focusedShow.type !== 'movie' && (
                       <p className="text-[11px] text-white/35">
                         Tip: paste the link, hit Enter — it saves this episode and jumps straight to the next number so you can paste again.
