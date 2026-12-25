@@ -48,6 +48,8 @@ import UsersPanel from '@/components/UsersPanel';
 import TelegramAutoPostPanel from '@/components/TelegramAutoPostPanel';
 import BlockedUsersPanel from '@/components/BlockedUsersPanel';
 import AdminUsersPanel from '@/components/AdminUsersPanel';
+import EpisodeTools from '@/components/EpisodeTools';
+import type { LinkStatus } from '@/lib/linkCheck';
 import { usePresenceCount } from '@/lib/presence';
 
 interface AdminScreenProps {
@@ -304,6 +306,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
     video_url: '',
   });
   const [busy, setBusy] = useState(false);
+  const [linkStatus, setLinkStatus] = useState<Record<string, LinkStatus>>({});
   const [bulkOpen, setBulkOpen] = useState<string | null>(null);
   const [bulkText, setBulkText] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -355,7 +358,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
   const [editSuccess, setEditSuccess] = useState(false);
 
   const loadShows = async () => {
-    setLoading(true);
+    setLoading(shows.length === 0);
     const { data: showData, error: showErr } = await supabase
       .from('shows')
       .select('*')
@@ -371,18 +374,26 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
     // order. Chain .order() per column so episodes always line up by
     // number regardless of the order they were uploaded in (e.g.
     // uploading ep5, ep6, then ep4 still lists as ep4, ep5, ep6).
-    const { data: epData, error: epErr } = await supabase
-      .from('episodes')
-      .select('*')
-      .order('show_id', { ascending: true })
-      .order('season', { ascending: true })
-      .order('episode_number', { ascending: true });
-    if (epErr) {
-      setError(epErr.message);
-      setLoading(false);
-      return;
+    // Supabase returns at most 1000 rows per request, so read in pages.
+    const epData: Episode[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error: epErr } = await supabase
+        .from('episodes')
+        .select('*')
+        .order('show_id', { ascending: true })
+        .order('season', { ascending: true })
+        .order('episode_number', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + 999);
+      if (epErr) {
+        setError(epErr.message);
+        setLoading(false);
+        return;
+      }
+      epData.push(...((data ?? []) as Episode[]));
+      if ((data?.length ?? 0) < 1000) break;
     }
-    const epsByShow = (epData ?? []).reduce<Record<string, Episode[]>>((acc, ep) => {
+    const epsByShow = epData.reduce<Record<string, Episode[]>>((acc, ep) => {
       if (!acc[ep.show_id]) acc[ep.show_id] = [];
       acc[ep.show_id].push(ep);
       return acc;
@@ -532,6 +543,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
     }
 
     setSavingUrlFor(null);
+    setLinkStatus((all) => ({ ...all, [episodeId]: 'unchecked' }));
     setPasteUrlFor(null);
     setPasteUrlValue('');
     await loadShows();
@@ -668,7 +680,8 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
     setBulkBusy(true);
     setError('');
 
-    const existing = new Set(show.episodes.map((e) => e.episode_number));
+    const existing = new Set(show.episodes.filter((e) => e.video_url).map((e) => e.episode_number));
+    const empty = new Map(show.episodes.filter((e) => !e.video_url).map((e) => [e.episode_number, e.id]));
     const nextFree = show.episodes.reduce((max, ep) => Math.max(max, ep.episode_number), 0) + 1;
     const startAt = parseInt(bulkStart) || nextFree;
     const { rows } = parseBulkEpisodeList(bulkText, startAt, bulkNumbering);
@@ -693,28 +706,48 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
 
     if (fresh.length === 0) {
       setBulkBusy(false);
-      setError('Nothing to add — every episode number in that list is already on this show.');
+      setError('Nothing to add — every episode in that list already has a video.');
       return;
     }
 
     const season =
       parseInt(newEp.season) || show.episodes[show.episodes.length - 1]?.season || 1;
 
-    const { error } = await supabase.from('episodes').insert(
-      fresh.map((r) => ({
-        show_id: showId,
-        episode_number: r.episode_number,
-        season,
-        title: `Episode ${r.episode_number}`,
-        description: null,
-        duration: null,
-        video_url: r.video_url,
-      })),
-    );
+    // Episodes that exist without a video get the link; the rest are created.
+    const fills = fresh.filter((r) => empty.has(r.episode_number));
+    const adds = fresh.filter((r) => !empty.has(r.episode_number));
+    let failure = '';
+    for (let i = 0; i < fills.length; i += 10) {
+      const results = await Promise.all(
+        fills.slice(i, i + 10).map((r) =>
+          supabase
+            .from('episodes')
+            .update({ video_url: r.video_url, duration: null })
+            .eq('id', empty.get(r.episode_number)!),
+        ),
+      );
+      failure = results.find((r) => r.error)?.error?.message ?? failure;
+    }
+    if (!failure && adds.length) {
+      const { error } = await supabase.from('episodes').insert(
+        adds.map((r) => ({
+          show_id: showId,
+          episode_number: r.episode_number,
+          season,
+          title: `Episode ${r.episode_number}`,
+          description: null,
+          duration: null,
+          video_url: r.video_url,
+        })),
+      );
+      failure = error?.message ?? '';
+    }
 
     setBulkBusy(false);
-    if (error) {
-      setError(error.message);
+    setLinkStatus({});
+    if (failure) {
+      setError(failure);
+      await loadShows();
       return;
     }
     setBulkText('');
@@ -1238,6 +1271,16 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                 <ListVideo className="h-4 w-4 text-[#2FD98C]" /> Episodes &amp; video
               </h3>
 
+              <EpisodeTools
+                key={focusedShow.id}
+                showId={focusedShow.id}
+                episodes={focusedShow.episodes}
+                isSuperAdmin={isSuperAdmin}
+                statuses={linkStatus}
+                onStatus={(id, status) => setLinkStatus((all) => ({ ...all, [id]: status }))}
+                onChanged={loadShows}
+              />
+
               <div ref={addEpisodeRef}>
             {/* Bulk unlock/lock — every episode is VIP-locked by default,
                 this is the fast path for "unlock this whole show" instead
@@ -1291,7 +1334,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                     key={ep.id}
                     className="rounded-xl border border-white/5 bg-[#151926] p-3"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-sm font-bold text-white/60">
                         {ep.episode_number}
                       </div>
@@ -1309,6 +1352,9 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                               <Clock className="h-3 w-3" /> No video uploaded
                             </span>
                           )}
+                          {hasVideo && linkStatus[ep.id] === 'ok' && <span className="text-[#2FD98C]">· link ដើរ</span>}
+                          {hasVideo && linkStatus[ep.id] === 'broken' && <span className="font-bold text-[#FF6B60]">· link ខូច</span>}
+                          {hasVideo && linkStatus[ep.id] === 'unknown' && <span className="text-[#F5C563]">· មិនអាចបញ្ជាក់</span>}
                           {ep.duration && (
                             <span className="text-white/40">
                               · {ep.duration} min
@@ -1324,6 +1370,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                           </div>
                         )}
                       </div>
+                      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                       {hasVideo && (
                         <button
                           onClick={() => handlePreviewVideo(ep.id)}
@@ -1389,6 +1436,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                       )}
+                      </div>
                     </div>
 
                     {pasteUrlFor === ep.id && (
@@ -1640,7 +1688,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                           />
                           {(() => {
                             const existing = new Set(
-                              focusedShow.episodes.map((e) => e.episode_number),
+                              focusedShow.episodes.filter((e) => e.video_url).map((e) => e.episode_number),
                             );
                             const nextFree =
                               focusedShow.episodes.reduce(
@@ -1661,11 +1709,11 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                                     on trust. */}
                                 <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
                                   <span className="font-semibold text-[#2FD98C]">
-                                    {fresh.length} to add
+                                    {fresh.length} links to save
                                   </span>
                                   {already > 0 && (
                                     <span className="text-white/45">
-                                      {already} already on this show — skipped
+                                      {already} already have a video — skipped
                                     </span>
                                   )}
                                   {mergedByNumber > 0 && (
@@ -1741,12 +1789,7 @@ export default function AdminScreen({ onBack, isSuperAdmin = false }: AdminScree
                           onClick={() => {
                             setBulkOpen(focusedShow.id);
                             setBulkStart(
-                              String(
-                                focusedShow.episodes.reduce(
-                                  (max, ep) => Math.max(max, ep.episode_number),
-                                  0,
-                                ) + 1,
-                              ),
+                              String(focusedShow.episodes.find((e) => !e.video_url)?.episode_number ?? nextEpisodeNumber),
                             );
                           }}
                           className="flex w-fit items-center gap-1.5 rounded-lg border border-dashed border-white/20 px-3 py-2 text-[11px] font-semibold text-white/60 transition hover:border-[#2FD98C]/40 hover:text-white"
