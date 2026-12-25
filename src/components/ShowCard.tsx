@@ -211,7 +211,7 @@ export default function ShowCard({
             card sits in (see lib/rowAccent), so a cover in the free row
             lifts in green and one in the movies row in gold. */}
         <div
-          className={`poster-frame aspect-[2/3] overflow-hidden rounded-[14px] bg-[#151926] ring-1 ring-white/[0.09] transition duration-300 ease-out ${
+          className={`poster-frame aspect-[2/3] overflow-hidden rounded-2xl bg-[#101A34] ring-1 ring-[#8FD3FF]/15 group-hover:ring-[#8FD3FF]/60 transition duration-300 ease-out ${
             large ? 'shadow-[0_18px_46px_rgba(0,0,0,0.7)]' : 'shadow-[0_6px_18px_rgba(0,0,0,0.5)]'
           }`}
         >
@@ -311,7 +311,7 @@ export default function ShowCard({
             <p className="truncate text-[13px] font-semibold leading-[1.45] text-white/95">
               {displayTitle?.trim() || show.title}
             </p>
-            <p className="mt-1 flex items-center gap-1 truncate text-[11px] font-semibold leading-[1.45] text-white/40">
+            <p className="mt-1 flex items-center gap-1 truncate text-[11px] font-semibold leading-[1.45] text-[#8EA3C7]">
               {meta.map((part, i) => (
                 <span key={part} className="shrink-0 whitespace-nowrap">
                   {i > 0 && <span className="mr-1 text-white/25">·</span>}

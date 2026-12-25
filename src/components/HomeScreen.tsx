@@ -20,13 +20,13 @@ import {
   Layers,
   ListVideo,
   Radio,
-  Calendar,
   Headset,
   ShieldCheck,
 } from 'lucide-react';
 import type { Show, ShowWithGenres, Genre } from '@/lib/types';
 import { fetchAllShows, fetchGenres, fetchTickerMessage, fetchShowEpisodeInfo, errorMessage, type ShowEpisodeInfo } from '@/lib/api';
 import ShowCard from '@/components/ShowCard';
+import Snowfall from '@/components/Snowfall';
 import BrandLogo from '@/components/BrandLogo';
 import Badge, { type BadgeTone } from '@/components/Badge';
 import MovieCard from '@/components/MovieCard';
@@ -461,7 +461,11 @@ export default function HomeScreen({
 
 
   return (
-    <div className="relative min-h-screen bg-app text-white">
+    <div
+      className="relative min-h-screen text-white"
+      style={{ background: 'linear-gradient(180deg, #0A1226 0%, #070B18 45%, #05080F 100%)' }}
+    >
+      <Snowfall />
       {/* No page-wide artwork or ambient wash: the background is flat
           black, and the only light on the screen comes from the hero's own
           blurred poster below. Keeping it a plain colour (rather than a
@@ -1174,479 +1178,135 @@ function CoverflowHero({
   onTouchEnd,
   t,
 }: CoverflowHeroProps) {
-  const [bgLoaded, setBgLoaded] = useState(false);
-  const ambienceRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const [inList, setInList] = useState(() => isInWatchlist(hero.id));
-  const bg = hero.banner_url ?? hero.poster_url ?? '';
 
-  // Reset the loaded flag and re-check watchlist status whenever the
-  // centered show changes (auto-advance or swipe).
   useEffect(() => {
-    setBgLoaded(false);
     setInList(isInWatchlist(hero.id));
   }, [hero.id]);
 
-  // Keep the lit thumbnail on screen.
-  //
-  // The hero advances on a timer, but the strip underneath never moved
-  // with it: after a few slides the marked poster was somewhere off to
-  // the right, so the strip looked like it had lost track of the show
-  // above it — the one thing it exists to report. `nearest` rather than
-  // `center` so the row only moves when it has to, and `inline` only so
-  // the page itself never scrolls underneath the viewer.
+  // Keep the lit thumbnail visible by scrolling ONLY the strip. Never use
+  // scrollIntoView here: it also scrolls the page, which yanked the viewer
+  // back to the top every time the banner advanced.
   useEffect(() => {
     const strip = stripRef.current;
     const child = strip?.children[index] as HTMLElement | undefined;
-    child?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    if (!strip || !child) return;
+    const a = strip.getBoundingClientRect();
+    const b = child.getBoundingClientRect();
+    strip.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2), behavior: 'smooth' });
   }, [index]);
 
-  // Ambient background drifts a little slower than the page and fades out
-  // as the viewer scrolls past the hero. This writes straight to the DOM
-  // node inside a single rAF instead of storing scrollY in state: the old
-  // version re-rendered the whole hero — including a `blur-3xl` poster,
-  // which is one of the most expensive things a phone GPU can be asked to
-  // repaint — on every scroll event, which is what made scrolling feel
-  // like it was skidding. The drift is also gentler now (0.18 rather than
-  // 0.35), so the backdrop never appears to outrun the finger.
-  useEffect(() => {
-    let ticking = false;
-    const apply = () => {
-      ticking = false;
-      const el = ambienceRef.current;
-      if (!el) return;
-      const y = window.scrollY;
-      const heroHeightPx = Math.min(window.innerHeight * 0.32, 280);
-      el.style.transform = `translate3d(0, ${Math.min(y * 0.18, 80)}px, 0)`;
-      el.style.opacity = String(Math.max(1 - y / heroHeightPx, 0));
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(apply);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    apply();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const poster = hero.poster_url ?? hero.banner_url ?? '';
+  const art = hero.banner_url ?? poster;
 
   return (
-    <section
-      className="relative w-full overflow-hidden px-4 pb-4 pt-1 sm:px-8 sm:pb-5 sm:pt-2"
-      onTouchStart={(e) => onTouchStart(e.touches[0].clientX)}
-      onTouchEnd={(e) => onTouchEnd(e.changedTouches[0].clientX)}
-    >
-{/* CSS-only galaxy background — nebula gradients + small stars */}
+    <section className="mx-auto w-full max-w-[1400px] px-3 pt-2 sm:px-8 sm:pt-4">
+      {/* Fixed height, so changing slides never shifts the page below. */}
       <div
-        ref={ambienceRef}
-        className="pointer-events-none absolute inset-0 will-change-transform"
-        style={{
-          background:
-            'radial-gradient(ellipse at 20% 30%, rgba(91,124,255,0.25) 0%, rgba(9,10,26,0) 55%), radial-gradient(ellipse at 80% 10%, rgba(155,107,255,0.18) 0%, rgba(9,10,26,0) 60%), linear-gradient(180deg, #05061a 0%, #0a0b2e 100%)',
-        }}
+        className="relative h-[440px] overflow-hidden rounded-3xl bg-[#0D1530] ring-1 ring-[#8FD3FF]/20 shadow-[0_24px_60px_rgba(0,0,0,0.55)] sm:h-[420px] lg:h-[480px]"
+        onTouchStart={(e) => onTouchStart(e.touches[0].clientX)}
+        onTouchEnd={(e) => onTouchEnd(e.changedTouches[0].clientX)}
       >
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              'radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.6) 50%, transparent 50%), radial-gradient(1px 1px at 60% 10%, rgba(255,255,255,0.4) 50%, transparent 50%), radial-gradient(1px 1px at 80% 40%, rgba(255,255,255,0.5) 50%, transparent 50%), radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.3) 50%, transparent 50%)',
-            backgroundSize: '100% 100%',
-          }}
-          aria-hidden
+        <img
+          key={hero.id}
+          src={art}
+          alt=""
+          draggable={false}
+          fetchPriority="high"
+          className={`hero-card-enter absolute inset-0 h-full w-full object-cover object-top ${
+            hero.banner_url ? '' : 'sm:scale-110 sm:opacity-50 sm:blur-2xl'
+          }`}
         />
-        <div className="absolute inset-0 bg-black/25" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, transparent 34%, rgba(0, 0, 0,0.72) 60%, rgba(0, 0, 0,0.92) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.55) 16%, rgba(0,0,0,0.05) 36%, rgba(0,0,0,0.15) 70%, rgba(0,0,0,0.8) 90%, rgba(0,0,0,1) 100%)',
-          }}
-        />
-      </div>
+        {/* Shade only where text sits: bottom on phones, left on wide screens. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070B18] via-[#070B18]/55 to-transparent sm:bg-gradient-to-r sm:from-[#070B18] sm:via-[#070B18]/80" />
 
-      {/* Horizontal cover — poster + Top 10 numeral on the left, title/
-          meta/actions on the right. Sized down to read as a compact card
-          (closer to Netflix's own Top 10 numeral treatment) rather than a
-          large cinematic banner — smaller poster, smaller numeral,
-          tighter text. */}
-      <div className="relative z-10 mx-auto flex max-w-[1400px] items-center gap-3 pt-0 sm:gap-6 sm:pt-0">
-        <button
-          onClick={() => onSelectShow(hero)}
-          aria-label={hero.title}
-          className="hero-card-enter relative z-10 shrink-0"
-          style={{ width: '26%', maxWidth: 118 }}
-        >
-          {/* Echo cards — the next two shows in the carousel, peeking out
-              from behind the centered poster at reduced size and opacity.
-              Real artwork, not flat color: a dimmed, desaturated preview
-              of what's coming reads as "there's more" far more clearly
-              than an empty shadow block would. Purely decorative (no
-              onClick of their own — the mini-poster strip below already
-              handles jumping to a specific show), so they carry
-              aria-hidden and sit behind the real button's hit area. */}
-          {shows.length > 1 && (
-            <div
-              className="pointer-events-none absolute z-0 aspect-[2/3] overflow-hidden rounded-lg"
-              style={{ top: '10%', left: '30%', width: '78%', filter: 'brightness(0.4) saturate(0.7)', opacity: 0.5 }}
-              aria-hidden
-            >
-              <img
-                src={shows[(index + 2) % shows.length]?.poster_url ?? ''}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
-          {shows.length > 1 && (
-            <div
-              className="pointer-events-none absolute z-0 aspect-[2/3] overflow-hidden rounded-lg"
-              style={{ top: '5%', left: '16%', width: '88%', filter: 'brightness(0.6) saturate(0.8)', opacity: 0.75 }}
-              aria-hidden
-            >
-              <img
-                src={shows[(index + 1) % shows.length]?.poster_url ?? ''}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
-          {/* Lantern-glow poster card — a warm double-ring frame (jade
-              inner line, antique-gold outer glow) stands in for the old
-              rank numeral. It reads as "the one worth lighting up" without
-              pinning the hero's identity to a view-count rank. */}
-          <div
-            className="relative z-10 aspect-[2/3] w-full overflow-hidden rounded-xl transition-transform duration-500"
-            // A 60px black shadow under a 118px card is a shadow wider
-            // than the thing casting it — which is why the hero read as
-            // sitting in a hole while every other card on the page sits
-            // on the page. Brought back to the depth the rest of the app
-            // uses, and the light it was trying to imply is now stated
-            // properly: a thin warm rim, the colour of the brand, rather
-            // than a large absence of one.
-            style={{
-              boxShadow:
-                '0 10px 28px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,163,61,0.22)',
-            }}
+        {!hero.banner_url && (
+          <button
+            onClick={() => onSelectShow(hero)}
+            aria-label={hero.title}
+            className="absolute right-16 top-1/2 hidden aspect-[2/3] h-[84%] -translate-y-1/2 rotate-2 overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.7)] transition duration-300 hover:rotate-0 sm:block"
           >
-            <div className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-1 ring-inset ring-white/12" />
-            <img
-              src={hero.poster_url ?? hero.banner_url ?? ''}
-              alt={hero.title}
-              // The largest thing above the fold, so it is the one image
-              // on this screen worth asking the browser to hurry.
-              fetchPriority="high"
-              decoding="async"
-              width={600}
-              height={900}
-              className="h-full w-full object-cover"
-              draggable={false}
-            />
-            <div
-              className="absolute inset-0"
-              style={{ background: 'linear-gradient(180deg, rgba(0, 0, 0,0) 60%, rgba(0, 0, 0,0.6) 100%)' }}
-            />
-            {/* Coming Soon — announced, but there is nothing to play yet.
-                It takes the whole top of the cover: a title in the Top 10
-                that cannot be watched is the one thing a viewer has to
-                know before tapping. Spelled out here rather than the
-                icon the rails use, since the hero has no row header above
-                it saying what it is. */}
+            <img src={poster} alt="" className="h-full w-full object-cover" draggable={false} />
+          </button>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 p-4 sm:inset-y-0 sm:flex sm:max-w-[58%] sm:flex-col sm:justify-center sm:p-10">
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            {heroRank && !hero.coming_soon && <Badge tone="info">TOP #{heroRank}</Badge>}
             {hero.coming_soon ? (
-              <Badge tone="mark" onArt icon={<Clock className="h-3 w-3" />} className="absolute left-1.5 top-1.5">
-                {t.comingSoonLabel}
-              </Badge>
+              <Badge tone="mark" icon={<Clock className="h-3 w-3" />}>{t.comingSoonLabel}</Badge>
+            ) : heroIsFree ? (
+              <Badge tone="free">{t.freeBadge}</Badge>
+            ) : heroIsMovie ? (
+              <Badge tone="price">{t.movieOneOff}</Badge>
             ) : (
-              <>
-                {/* The rank moved up beside the "trending" label — the
-                    cover is only about 100px wide on a small phone, and
-                    rank plus access badge were sitting on top of each
-                    other there. Access wins the cover: it is the one
-                    that says whether this is watchable. */}
-                {/* VIP / Free badge — same subscription status the detail
-                    screen enforces, so the cover never over-promises.
-                    Skipped on a Coming Soon cover, where neither label
-                    means anything until episodes exist. */}
-                {/* Three answers, not two. This used to be `free ? FREE :
-                    VIP`, which meant a standalone film — bought once for a
-                    flat price, not gated behind a membership — was labelled
-                    VIP on the one cover the page leads with. Both featured
-                    movies in the catalog were mislabelled that way. The
-                    order matches ShowCard's, so a title carries the same
-                    badge in the hero and in every rail. */}
-                <div className="absolute right-1.5 top-1.5">
-                  {heroIsFree ? (
-                    <Badge tone="free" onArt>
-                      {t.freeBadge}
-                    </Badge>
-                  ) : heroIsMovie ? (
-                    <Badge tone="price" onArt className="whitespace-nowrap">
-                      {t.movieOneOff}
-                    </Badge>
-                  ) : (
-                    <Badge tone="vip" onArt icon={<Crown className="h-3 w-3" />}>
-                      {t.vipBadge ?? 'VIP'}
-                    </Badge>
-                  )}
-                </div>
-              </>
+              <Badge tone="vip" icon={<Crown className="h-3 w-3" />}>{t.vipBadge ?? 'VIP'}</Badge>
             )}
           </div>
-        </button>
-
-        {/* Title + meta + actions */}
-        <div className="min-w-0 flex-1 text-left">
-          <span className="relative -top-1 mb-1 flex flex-wrap items-center gap-1.5">
-            <Badge tone="mark" icon={<Flame className="h-3 w-3" />} className="px-2 py-1 text-[11px]">
-              {t.featuredLabel ?? 'កំពុងពេញនិយម'}
-            </Badge>
-            {heroRank && !hero.coming_soon && (
-              <Badge tone="info" className="px-2 py-1 text-[11px]">
-                TOP #{heroRank}
-              </Badge>
-            )}
-          </span>
-          <h2
-            key={hero.id}
-            onClick={() => onSelectShow(hero)}
-            // 1.05 is a line box the height of the em box, which is
-            // fine for Anton — a Latin display face with nothing above
-            // the caps or below the baseline — and wrong for the
-            // Battambang behind it, which hangs a vowel above the
-            // consonant and a coeng below. The -webkit-box clamp brings
-            // overflow:hidden with it, so those marks were not merely
-            // tight here, they were sliced off: the biggest title on the
-            // screen was the most visibly broken one.
-            className="cursor-pointer text-lg font-black leading-[1.35] text-white sm:text-2xl"
-            style={{
-              fontFamily: '"Anton", Battambang, Inter, sans-serif',
-              letterSpacing: '0.01em',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-            }}
-          >
+          {/* Loose line height keeps Khmer vowels and subscripts from clipping. */}
+          <h2 className="line-clamp-2 text-2xl font-black leading-[1.5] sm:text-4xl" style={{ fontFamily: 'Battambang, "Kantumruy Pro", sans-serif' }}>
             {hero.title}
           </h2>
-
-          {heroGenre && (
-            <p className="mt-0.5 truncate text-[11px] font-semibold text-[#9AA4BD] sm:text-xs">{heroGenre}</p>
-          )}
-
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-[#A8A29E] sm:text-xs">
+          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#B8C7E0] sm:text-sm">
             <span className="flex items-center gap-1 text-[#F5C563]">
-              <Star className="h-2.5 w-2.5 fill-[#F5C563] sm:h-3 sm:w-3" /> {Number(hero.rating).toFixed(1)}
+              <Star className="h-3.5 w-3.5 fill-[#F5C563]" /> {Number(hero.rating).toFixed(1)}
             </span>
-            {/* Divider and value stay inside one span: on a 320px screen
-                this row wraps, and a separator left stranded at the end of
-                a line reads as a typo. Only the two plain-text items get a
-                divider — the chips below carry their own border, so a pipe
-                in front of them is one separator too many. */}
-            {hero.release_year && (
-              <span className="flex items-center gap-x-2">
-                <span className="h-3 w-px bg-white/20" aria-hidden />
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> {hero.release_year}
-                </span>
-              </span>
-            )}
-            <span className="rounded border border-white/20 px-1.5 py-0.5 text-[9.5px] font-medium uppercase text-[#A8A29E] sm:text-[11px]">
-              {hero.type === 'movie' ? t.movie : t.series}
-            </span>
-            {/* "Ongoing" — same red pill as the Show Detail
-                screen, so the cue reads consistently across the app
-                instead of inventing a separate style just for the hero.
-                Red and not gold: it says the show is still getting
-                episodes, which is information, not a premium promise —
-                and nothing red in this app is tappable. */}
-            {hero.type === 'series' && hero.status !== 'completed' && (
-              <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-accent sm:text-[11px]">
-                {t.ongoing}
-              </span>
-            )}
+            {hero.release_year && <span>{hero.release_year}</span>}
+            <span>{hero.type === 'movie' ? t.movie : t.series}</span>
+            {heroGenre && <span className="truncate">{heroGenre}</span>}
+            {hero.type === 'series' && hero.status !== 'completed' && <span className="text-[#8FD3FF]">{t.ongoing}</span>}
           </div>
-
-          <div className="mt-2.5 flex items-center gap-1.5 sm:mt-3.5 sm:gap-2.5">
-            {/* Same tap either way — the detail screen is where a Coming
-                Soon title explains itself — but the label stops saying
-                "Play" for something that cannot be played yet. */}
+          <div className="mt-3 flex items-center gap-2 sm:mt-5">
             <button
               onClick={() => onSelectShow(hero)}
-              className="flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[11px] font-bold text-white shadow-[0_4px_16px_rgba(32,80,216,0.45)] transition active:scale-95 sm:px-5 sm:py-2 sm:text-xs"
-              style={{ background: 'linear-gradient(135deg, #4E86FF, #2050D8 55%, #0E2560)' }}
+              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#8FD3FF] px-6 py-2.5 text-sm font-black text-[#06101F] transition hover:bg-[#BDE6FF] active:scale-95 sm:flex-none"
             >
-              {hero.coming_soon ? (
-                <>
-                  <Clock className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> {t.comingSoonLabel}
-                </>
-              ) : (
-                <>
-                  <Play className="h-3 w-3 fill-white sm:h-3.5 sm:w-3.5" /> {t.play}
-                </>
-              )}
+              {hero.coming_soon ? <Clock className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
+              {hero.coming_soon ? t.comingSoonLabel : t.play}
             </button>
             <button
-              onClick={() => {
-                const now = toggleWatchlist(hero);
-                setInList(now);
-              }}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-[11px] font-bold transition active:scale-95 sm:px-5 sm:py-2 sm:text-xs ${
-                inList
-                  ? 'border-white/30 bg-white/[0.12] text-white'
-                  : 'border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/10'
-              }`}
+              onClick={() => setInList(toggleWatchlist(hero))}
+              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold backdrop-blur-sm transition hover:bg-white/20 active:scale-95 sm:flex-none"
             >
-              {inList ? <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> : <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+              {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
               {t.myList}
             </button>
           </div>
         </div>
+
+        {shows.length > 1 && (
+          <>
+            <button onClick={onPrev} aria-label="Previous" className="absolute left-2 top-3 hidden h-9 w-9 items-center justify-center rounded-full bg-black/45 hover:bg-black/70 md:flex">
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button onClick={onNext} aria-label="Next" className="absolute right-2 top-3 hidden h-9 w-9 items-center justify-center rounded-full bg-black/45 hover:bg-black/70 md:flex">
+              <ChevronRight className="h-5 w-5" />
+            </button>
+            <div className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden bg-white/10">
+              <div key={index} className="hero-progress-fill h-full bg-[#8FD3FF]" style={{ animationDuration: `${HERO_AUTO_MS}ms` }} />
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Mini-poster strip — the other trending shows as small tappable
-          thumbnails right under the featured card, so the hero reads as
-          a real browsable carousel instead of a single static banner.
-          The centered show gets a lit ring; everything else sits at
-          reduced opacity until tapped. */}
       {shows.length > 1 && (
-        // The row fades out at both ends instead of stopping at a hard
-        // edge, which is the cheapest way to say "there is more this way"
-        // — and it is why the strip no longer needs to cram every cover
-        // into one screenful to look complete. The mask sits on the
-        // scroller, which stays still while its contents move; put on
-        // something that moves, it would travel with the posters.
-        <div
-          ref={stripRef}
-          className="strip-fade rail-scroller no-scrollbar relative z-10 mx-auto mt-3 flex max-w-[1400px] snap-x gap-2.5 overflow-x-auto px-3 pb-1 sm:mt-4 sm:gap-3"
-        >
+        <div ref={stripRef} className="strip-fade no-scrollbar mt-3 flex gap-2.5 overflow-x-auto overscroll-x-contain px-2 py-2">
           {shows.map((s, i) => (
             <button
               key={s.id}
               onClick={() => onGoTo(i)}
               aria-label={s.title}
-              className="shrink-0 snap-center overflow-hidden rounded-[10px] transition-all duration-300"
-              // The selected thumbnail used a hard 2px white outline —
-              // the one pure-white edge anywhere in the app, brighter
-              // than the artwork it was framing, so the eye landed on the
-              // border instead of the poster. It is the brand's gold now,
-              // thinner, with a soft halo doing the work the thick line
-              // was doing: still unmistakably the chosen one, without
-              // shouting over the picture.
-              // 52px was small enough that ten covers fitted the screen
-              // and none of them read as anything — a row of stamps, not
-              // a row of shows. Fewer, larger, with room between them.
-              //
-              // Every cover keeps its own colours. Draining the
-              // saturation off the unselected ones did make the lit one
-              // stand out, and it did so by turning nine pieces of
-              // artwork into grey rectangles — a row of posters nobody
-              // wants to look at, which is the opposite of what a row of
-              // posters is for.
-              //
-              // The selected one is marked by DEPTH instead: the same
-              // shadow every card has, several times deeper, plus a lift.
-              // A card that floats higher is read as the one in front
-              // without anything else on the row having to be spoiled to
-              // say so.
-              style={{
-                width: 64,
-                aspectRatio: '2 / 3',
-                boxShadow:
-                  i === index
-                    ? '0 14px 30px rgba(0,0,0,0.85), 0 5px 12px rgba(0,0,0,0.6), 0 0 0 1.5px rgba(245,197,99,0.9)'
-                    : '0 2px 6px rgba(0,0,0,0.45)',
-                transform: i === index ? 'translateY(-5px) scale(1.06)' : 'none',
-              }}
+              aria-current={i === index}
+              className={`aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-xl transition duration-300 sm:w-[72px] ${
+                i === index ? '-translate-y-1 ring-2 ring-[#8FD3FF] shadow-[0_8px_22px_rgba(143,211,255,0.35)]' : 'ring-1 ring-white/10'
+              }`}
             >
-              <img
-                src={s.poster_url ?? s.banner_url ?? ''}
-                alt={s.title}
-                loading="lazy"
-                decoding="async"
-                width={600}
-                height={900}
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
+              <img src={s.poster_url ?? s.banner_url ?? ''} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" draggable={false} />
             </button>
           ))}
         </div>
       )}
-
-      {/* Chevron arrows — desktop only, swipe handles mobile. Anchored to
-          the section edges now that there's no side-card deck to sit
-          between. */}
-      <button
-        onClick={onPrev}
-        className="absolute left-2 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60 active:scale-90 md:flex"
-        aria-label="Previous"
-      >
-        <ChevronLeft className="h-6 w-6" />
-      </button>
-      <button
-        onClick={onNext}
-        className="absolute right-2 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60 active:scale-90 md:flex"
-        aria-label="Next"
-      >
-        <ChevronRight className="h-6 w-6" />
-      </button>
-
-      {/* Thin auto-play countdown bar — fills up over each slide's dwell
-          time, doubling as the position indicator. Keyed on the index so
-          it restarts cleanly every time the centered show changes,
-          whether from the timer or a manual swipe/tap. */}
-      {shows.length > 1 && (
-        <div className="absolute inset-x-0 bottom-0 z-30 h-[3px] w-full overflow-hidden bg-white/10">
-          <div
-            key={index}
-            className="hero-progress-fill h-full"
-            // Not blue. Blue in this app means "press me", and a
-            // countdown bar is the one thing on the hero that cannot be
-            // pressed — it just reports where the carousel has got to.
-            style={{
-              animationDuration: `${HERO_AUTO_MS}ms`,
-              background: 'rgba(255,255,255,0.75)',
-            }}
-          />
-        </div>
-      )}
-      {/* Poster row — exactly 3 posters per view, 2:3 ratio, horizontal scroll-snap */}
-      <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-8">
-        <div
-          className="flex snap-x gap-3 overflow-x-auto pb-2 no-scrollbar"
-          style={{ scrollSnapType: 'x mandatory' }}
-        >
-          {shows.slice(0, 12).map((s) => (
-            <button
-              key={s.id}
-              onClick={() => onSelectShow(s)}
-              aria-label={s.title}
-              className="shrink-0 snap-start overflow-hidden rounded-xl bg-[#151926] ring-1 ring-white/5"
-              style={{ width: 'calc((100% - 1.5rem) / 3)', aspectRatio: '2 / 3' }}
-            >
-              <img
-                src={s.poster_url ?? s.banner_url ?? ''}
-                alt={s.title}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
     </section>
   );
 }
