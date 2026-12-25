@@ -1236,37 +1236,25 @@ function CoverflowHero({
       onTouchStart={(e) => onTouchStart(e.touches[0].clientX)}
       onTouchEnd={(e) => onTouchEnd(e.changedTouches[0].clientX)}
     >
-      {/* Blurred ambient background driven by the centered show */}
+{/* CSS-only galaxy background — nebula gradients + small stars */}
       <div
         ref={ambienceRef}
         className="pointer-events-none absolute inset-0 will-change-transform"
+        style={{
+          background:
+            'radial-gradient(ellipse at 20% 30%, rgba(91,124,255,0.25) 0%, rgba(9,10,26,0) 55%), radial-gradient(ellipse at 80% 10%, rgba(155,107,255,0.18) 0%, rgba(9,10,26,0) 60%), linear-gradient(180deg, #05061a 0%, #0a0b2e 100%)',
+        }}
       >
-        {bg && (
-          <img
-            key={hero.id}
-            src={bg}
-            alt=""
-            aria-hidden
-            className={`hero-bg ${bgLoaded ? 'loaded' : ''} absolute inset-0 h-full w-full scale-125 object-cover blur-3xl`}
-            onLoad={() => setBgLoaded(true)}
-            // Decorative, and blurred past recognition — it must never
-            // hold up the decode of the poster it sits behind.
-            decoding="async"
-            fetchPriority="low"
-            draggable={false}
-          />
-        )}
-        {/* Scrim over the blurred artwork. Deliberately lighter than a
-            flat black wash: the blurred poster IS the colour source, so
-            the ambience changes with every slide instead of every show
-            looking identical. */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.6) 50%, transparent 50%), radial-gradient(1px 1px at 60% 10%, rgba(255,255,255,0.4) 50%, transparent 50%), radial-gradient(1px 1px at 80% 40%, rgba(255,255,255,0.5) 50%, transparent 50%), radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.3) 50%, transparent 50%)',
+            backgroundSize: '100% 100%',
+          }}
+          aria-hidden
+        />
         <div className="absolute inset-0 bg-black/25" />
-        {/* Side fade — transparent over the poster (left) so its colour
-            still reads as atmosphere, darkening toward the text column
-            (right) so title/meta/buttons keep full contrast. Without
-            this, darkening enough for the text to read flattened the
-            whole band to near-black regardless of the poster's own
-            colour — the page read the same shade of navy for every show. */}
         <div
           className="absolute inset-0"
           style={{
@@ -1274,7 +1262,6 @@ function CoverflowHero({
               'linear-gradient(90deg, transparent 0%, transparent 34%, rgba(0, 0, 0,0.72) 60%, rgba(0, 0, 0,0.92) 100%)',
           }}
         />
-        {/* Fade the top into the header and the bottom into the page */}
         <div
           className="absolute inset-0"
           style={{
@@ -1634,6 +1621,32 @@ function CoverflowHero({
           />
         </div>
       )}
+      {/* Poster row — exactly 3 posters per view, 2:3 ratio, horizontal scroll-snap */}
+      <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-8">
+        <div
+          className="flex snap-x gap-3 overflow-x-auto pb-2 no-scrollbar"
+          style={{ scrollSnapType: 'x mandatory' }}
+        >
+          {shows.slice(0, 12).map((s) => (
+            <button
+              key={s.id}
+              onClick={() => onSelectShow(s)}
+              aria-label={s.title}
+              className="shrink-0 snap-start overflow-hidden rounded-xl bg-[#151926] ring-1 ring-white/5"
+              style={{ width: 'calc((100% - 1.5rem) / 3)', aspectRatio: '2 / 3' }}
+            >
+              <img
+                src={s.poster_url ?? s.banner_url ?? ''}
+                alt={s.title}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
