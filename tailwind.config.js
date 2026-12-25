@@ -46,6 +46,13 @@ export default {
         muted: '#A8A29E',
         dim: '#6B6560',
         deepCrimson: '#1D0B10',
+        // Dark galaxy theme tokens
+        galaxy: {
+          bg: '#05061a',
+          blue: '#5b7cff',
+          purple: '#9b6bff',
+          gold: '#f5c451',
+        },
       },
       fontFamily: {
         khmer: ['"Noto Sans Khmer"', '"Kantumruy Pro"', 'system-ui', 'sans-serif'],

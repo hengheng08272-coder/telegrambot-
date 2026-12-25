@@ -18,7 +18,7 @@ export const theme = {
     accent: '#E5B84B', // gold — VIP / crown / premium
     accentDark: '#B88A2A',
     accentLight: '#F6D365',
-    background: '#090A0F', // page base — imperial obsidian
+    background: '#05061a', // dark galaxy theme
     backgroundDeep: '#050507', // behind the base (scrims, sheets, letterbox)
     surface: '#121018', // cards, bars
     surfaceLight: '#1A1522', // raised card / input
@@ -31,6 +31,9 @@ export const theme = {
     warning: '#FFC24D',
     error: '#FF6B60',
     champagne: '#FCE8A6',
+    blueAccent: '#5b7cff', // new accent blue
+    purpleAccent: '#9b6bff', // new accent purple
+    goldBadge: '#f5c451', // gold for member badges
   },
   gradients: {
     hero: 'linear-gradient(180deg, rgba(9,10,15,0) 0%, rgba(9,10,15,0.45) 52%, rgba(9,10,15,1) 100%)',
@@ -43,6 +46,8 @@ export const theme = {
     heroGlow:
       'linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.55) 16%, rgba(0,0,0,0.05) 36%, rgba(0,0,0,0.15) 70%, rgba(0,0,0,0.8) 90%, rgba(0,0,0,1) 100%)',
     aura: 'radial-gradient(ellipse at 20% 0%, rgba(158,27,36,0.25) 0%, rgba(9,10,15,0) 55%), radial-gradient(ellipse at 80% 10%, rgba(229,184,75,0.18) 0%, rgba(9,10,15,0) 60%)',
+    galaxyNebula: 'radial-gradient(circle at 30% 20%, rgba(95,124,255,0.3) 0%, rgba(155,107,255,0.1) 40%, rgba(9,10,26,0.8) 70%)',
+    starfield: 'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0) 70%)',
   },
   fonts: {
     display: '"Kantumruy Pro", "Noto Sans Khmer", "Poppins", system-ui, sans-serif',
