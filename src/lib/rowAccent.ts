@@ -31,9 +31,9 @@ export type RowRole = 'free' | 'vip' | 'mark' | 'guide' | 'plain';
 export const ROW_ACCENT: Record<RowRole, string> = {
   free: '#2FD98C',
   vip: '#F5C563',
-  mark: '#E6231F',
-  guide: '#4E86FF',
-  plain: '#8FA3CC',
+  mark: '#8FD3FF',
+  guide: '#8FD3FF',
+  plain: '#8FD3FF',
 };
 
 /**
