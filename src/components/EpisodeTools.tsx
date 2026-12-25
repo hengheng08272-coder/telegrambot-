@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link2Off, ListPlus, Loader2, SearchCheck, Undo2 } from 'lucide-react';
+import { Link2Off, ListPlus, Loader2, SearchCheck, Trash2, Undo2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/supabaseClient';
 import type { Episode } from '@/lib/types';
 import { checkVideoLink, type LinkStatus } from '@/lib/linkCheck';
@@ -25,11 +25,13 @@ export default function EpisodeTools({
   onChanged,
 }: Props) {
   const [count, setCount] = useState('');
-  const [busy, setBusy] = useState<'create' | 'check' | 'clear' | null>(null);
+  const [busy, setBusy] = useState<'create' | 'check' | 'clear' | 'delete' | null>(null);
   const [checked, setChecked] = useState(0);
   const [message, setMessage] = useState('');
   const [backup, setBackup] = useState<{ id: string; video_url: string }[]>([]);
   const stop = useRef(false);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
 
   const linked = episodes.filter((e) => e.video_url);
   const nextNumber = episodes.reduce((max, e) => Math.max(max, e.episode_number), 0) + 1;
@@ -37,6 +39,54 @@ export default function EpisodeTools({
   const validAmount = Number.isInteger(amount) && amount >= 1 && amount <= 500;
   const broken = episodes.filter((e) => statuses[e.id] === 'broken');
   const unknown = episodes.filter((e) => statuses[e.id] === 'unknown');
+
+  // "To" left blank means just the one episode in "from".
+  const first = Number(from);
+  const last = to ? Number(to) : first;
+  const doomed = from
+    ? episodes.filter((e) => e.episode_number >= first && e.episode_number <= last)
+    : [];
+
+  const deleteEpisodes = async () => {
+    const withVideo = doomed.filter((e) => e.video_url).length;
+    const warning = withVideo ? ` ក្នុងនោះ ${withVideo} EP មាន video!` : '';
+    if (!confirm(`លុប ${doomed.length} EP (EP ${first} ដល់ ${last}) ជាអចិន្ត្រៃយ៍?${warning}`)) return;
+    setBusy('delete');
+    setMessage('');
+    const { data, error } = await supabase
+      .from('episodes')
+      .delete()
+      .eq('show_id', showId)
+      .gte('episode_number', first)
+      .lte('episode_number', last)
+      .select('id');
+    if (error) setMessage(error.message);
+    else if (!data?.length) setMessage('លុបមិនបាន៖ database មិនអនុញ្ញាត');
+    else {
+      setFrom('');
+      setTo('');
+      setBackup((rows) => rows.filter((r) => !data.some((d) => d.id === r.id)));
+      setMessage(`បានលុប ${data.length} EP`);
+      await onChanged();
+    }
+    setBusy(null);
+  };
+
+  const deleteAllEpisodes = async () => {
+    const warning = linked.length ? ` ក្នុងនោះ ${linked.length} EP មាន video!` : '';
+    if (!confirm(`លុប EP ទាំងអស់ (${episodes.length}) នៃរឿងនេះជាអចិន្ត្រៃយ៍?${warning}`)) return;
+    setBusy('delete');
+    setMessage('');
+    const { data, error } = await supabase.from('episodes').delete().eq('show_id', showId).select('id');
+    if (error) setMessage(error.message);
+    else if (!data?.length) setMessage('លុបមិនបាន៖ database មិនអនុញ្ញាត');
+    else {
+      setBackup([]);
+      setMessage(`បានលុប ${data.length} EP`);
+      await onChanged();
+    }
+    setBusy(null);
+  };
 
   const createEpisodes = async () => {
     const last = nextNumber + amount - 1;
@@ -161,6 +211,39 @@ export default function EpisodeTools({
           </button>
         )}
       </div>
+      {isSuperAdmin && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+          {(
+            [
+              ['ពី EP', from, setFrom],
+              ['ដល់ EP', to, setTo],
+            ] as const
+          ).map(([label, value, set]) => (
+            <input
+              key={label}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              value={value}
+              onChange={(e) => set(e.target.value)}
+              placeholder={label}
+              aria-label={label}
+              className="w-24 rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-white outline-none focus:border-[#FF6B60]/50"
+            />
+          ))}
+          <button className={`${btn} !text-[#FF6B60]`} disabled={!doomed.length || busy !== null} onClick={deleteEpisodes}>
+            {busy === 'delete' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+            លុប EP{doomed.length ? ` (${doomed.length})` : ''}
+          </button>
+          <button
+            className="flex items-center gap-1.5 rounded-lg bg-[#FF6B60] px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
+            disabled={!episodes.length || busy !== null}
+            onClick={deleteAllEpisodes}
+          >
+            <Trash2 className="h-3.5 w-3.5" /> លុប EP ទាំងអស់ ({episodes.length})
+          </button>
+        </div>
+      )}
       {message && <p role="status" className="text-xs text-white/60">{message}</p>}
       {broken.length > 0 && (
         <p className="text-xs text-[#FF6B60]">
