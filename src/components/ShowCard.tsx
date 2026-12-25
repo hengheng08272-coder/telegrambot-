@@ -178,7 +178,7 @@ export default function ShowCard({
     <button
       onClick={() => onClick(show)}
       className={`group relative shrink-0 text-left ${
-        large ? 'w-[128px] sm:w-[164px]' : rank ? 'w-[122px] sm:w-[160px]' : 'w-[112px] sm:w-[136px]'
+        large ? 'w-[128px] sm:w-[164px]' : rank ? 'w-[122px] sm:w-[160px]' : 'w-[calc((100vw-40px)/3)] sm:w-[156px] [.grid_&]:w-full'
       } ${rank ? 'pl-8 sm:pl-10' : ''}`}
     >
       {rank && (
@@ -211,7 +211,7 @@ export default function ShowCard({
             card sits in (see lib/rowAccent), so a cover in the free row
             lifts in green and one in the movies row in gold. */}
         <div
-          className={`poster-frame aspect-[2/3] overflow-hidden rounded-2xl bg-[#101A34] ring-1 ring-[#8FD3FF]/15 group-hover:ring-[#8FD3FF]/60 transition duration-300 ease-out ${
+          className={`poster-frame aspect-[2/3] overflow-hidden rounded-xl bg-[#0B0B0E] ring-1 ring-white/15 group-hover:ring-[#8FD3FF]/60 transition duration-300 ease-out ${
             large ? 'shadow-[0_18px_46px_rgba(0,0,0,0.7)]' : 'shadow-[0_6px_18px_rgba(0,0,0,0.5)]'
           }`}
         >

@@ -463,8 +463,14 @@ export default function HomeScreen({
   return (
     <div
       className="relative min-h-screen text-white"
-      style={{ background: 'linear-gradient(180deg, #0A1226 0%, #070B18 45%, #05080F 100%)' }}
+      style={{ background: '#000' }}
     >
+      {/* Black-mirror gloss: two faint light streaks across pure black. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{ background: 'linear-gradient(115deg, transparent 28%, rgba(255,255,255,0.07) 41%, rgba(255,255,255,0.015) 47%, transparent 56%, transparent 70%, rgba(143,211,255,0.05) 82%, transparent 92%)' }}
+      />
       <Snowfall />
       {/* No page-wide artwork or ambient wash: the background is flat
           black, and the only light on the screen comes from the hero's own
@@ -714,7 +720,7 @@ export default function HomeScreen({
           see everything. Search results and "View All" stay as normal
           scrollable grids since those are explicit drill-down views, not
           the main browse screen. */}
-      <main className="relative z-10 mx-auto max-w-[1400px] px-4 pb-28 sm:px-8 sm:pb-14">
+      <main className="relative z-10 mx-auto max-w-[1400px] px-3 pb-28 sm:px-8 sm:pb-14">
         {viewAll ? (
           <section className="pt-4">
             <div className="mb-5 flex items-center gap-3">
@@ -1203,7 +1209,7 @@ function CoverflowHero({
     <section className="mx-auto w-full max-w-[640px] px-3 pt-3">
       {/* Wide rectangle banner. Text sits on a shade along the bottom. */}
       <div
-        className="relative aspect-[16/9] overflow-hidden rounded-lg bg-[#0D1530] ring-1 ring-[#8FD3FF]/30"
+        className="relative aspect-[16/9] overflow-hidden rounded-xl bg-[#0B0B0E] ring-1 ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
         onTouchStart={(e) => onTouchStart(e.touches[0].clientX)}
         onTouchEnd={(e) => onTouchEnd(e.changedTouches[0].clientX)}
       >
@@ -1259,14 +1265,15 @@ function CoverflowHero({
       </div>
 
       {shows.length > 1 && (
-        <div ref={stripRef} className="no-scrollbar mt-3 flex snap-x gap-2 overflow-x-auto overscroll-x-contain py-3">
+        <div ref={stripRef} className="no-scrollbar mt-3 flex snap-x gap-2 overflow-x-auto overscroll-x-contain pb-14 pt-3">
           {shows.map((s, i) => (
             <button
               key={s.id}
               onClick={() => (i === index ? onSelectShow(s) : onGoTo(i))}
               aria-label={s.title}
               aria-current={i === index}
-              className={`aspect-[2/3] w-[calc((100%-1rem)/3)] shrink-0 snap-center overflow-hidden rounded-lg transition duration-300 ${
+              style={{ WebkitBoxReflect: 'below 3px linear-gradient(transparent 72%, rgba(0,0,0,0.4))' }}
+              className={`aspect-[2/3] w-[calc((100%-1rem)/3)] shrink-0 snap-center overflow-hidden rounded-xl transition duration-300 ${
                 i === index ? 'ring-2 ring-[#8FD3FF] shadow-[0_8px_22px_rgba(143,211,255,0.35)]' : 'ring-1 ring-white/10'
               }`}
             >
@@ -1469,12 +1476,12 @@ function ContinueWatchingRail({
         <Clock className="h-5 w-5 shrink-0" style={{ color: accent }} aria-hidden />
         <h2 className="truncate text-[15px] font-bold leading-[1.55] sm:text-lg">{t.continueWatching}</h2>
       </div>
-      <div ref={scrollerRef} className="rail-scroller no-scrollbar flex gap-3 overflow-x-auto pb-3">
+      <div ref={scrollerRef} className="rail-scroller no-scrollbar flex gap-2 overflow-x-auto pb-3">
         {items.map((item) => (
           <button
             key={item.show.id}
             onClick={() => onResumeEpisode(item.show, item.episode.id)}
-            className="group w-[132px] shrink-0 text-left sm:w-[156px]"
+            className="group w-[calc((100vw-32px)/2)] shrink-0 text-left sm:w-[240px]"
             style={{ scrollSnapAlign: 'start' }}
           >
             <div
@@ -1644,7 +1651,7 @@ function RailRow({
           </button>
         )}
       </div>
-      <div ref={scrollerRef} className="rail-scroller no-scrollbar flex gap-3 overflow-x-auto pb-3">
+      <div ref={scrollerRef} className="rail-scroller no-scrollbar flex gap-2 overflow-x-auto pb-3">
         {shows.map((s) => (
           <ShowCard
             key={s.id}
