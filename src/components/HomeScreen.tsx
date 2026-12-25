@@ -169,7 +169,7 @@ export default function HomeScreen({
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 40);
+        setScrolled(window.scrollY > 4);
         ticking = false;
       });
     };
@@ -1198,108 +1198,76 @@ function CoverflowHero({
   }, [index]);
 
   const poster = hero.poster_url ?? hero.banner_url ?? '';
-  const art = hero.banner_url ?? poster;
 
   return (
-    <section className="mx-auto w-full max-w-[1400px] px-3 pt-2 sm:px-8 sm:pt-4">
-      {/* Fixed height, so changing slides never shifts the page below. */}
+    <section className="mx-auto w-full max-w-[640px] px-3 pt-3">
+      {/* Wide rectangle banner. Text sits on a shade along the bottom. */}
       <div
-        className="relative h-[440px] overflow-hidden rounded-3xl bg-[#0D1530] ring-1 ring-[#8FD3FF]/20 shadow-[0_24px_60px_rgba(0,0,0,0.55)] sm:h-[420px] lg:h-[480px]"
+        className="relative aspect-[16/9] overflow-hidden rounded-lg bg-[#0D1530] ring-1 ring-[#8FD3FF]/30"
         onTouchStart={(e) => onTouchStart(e.touches[0].clientX)}
         onTouchEnd={(e) => onTouchEnd(e.changedTouches[0].clientX)}
       >
-        <img
-          key={hero.id}
-          src={art}
-          alt=""
-          draggable={false}
-          fetchPriority="high"
-          className={`hero-card-enter absolute inset-0 h-full w-full object-cover object-top ${
-            hero.banner_url ? '' : 'sm:scale-110 sm:opacity-50 sm:blur-2xl'
-          }`}
-        />
-        {/* Shade only where text sits: bottom on phones, left on wide screens. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070B18] via-[#070B18]/55 to-transparent sm:bg-gradient-to-r sm:from-[#070B18] sm:via-[#070B18]/80" />
+        <button key={hero.id} onClick={() => onSelectShow(hero)} aria-label={hero.title} className="hero-card-enter absolute inset-0">
+          <img src={hero.banner_url ?? poster} alt="" draggable={false} fetchPriority="high" className="h-full w-full object-cover object-[50%_25%]" />
+        </button>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070B18] via-[#070B18]/40 to-transparent" />
 
-        {!hero.banner_url && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-2 p-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {heroRank && !hero.coming_soon && <Badge tone="info" onArt>TOP #{heroRank}</Badge>}
+              {hero.coming_soon ? (
+                <Badge tone="mark" onArt>{t.comingSoonLabel}</Badge>
+              ) : heroIsFree ? (
+                <Badge tone="free" onArt>{t.freeBadge}</Badge>
+              ) : heroIsMovie ? (
+                <Badge tone="price" onArt>{t.movieOneOff}</Badge>
+              ) : (
+                <Badge tone="vip" onArt icon={<Crown className="h-3 w-3" />}>{t.vipBadge ?? 'VIP'}</Badge>
+              )}
+              <span className="flex items-center gap-1 text-xs font-bold text-[#F5C563]">
+                <Star className="h-3.5 w-3.5 fill-[#F5C563]" /> {Number(hero.rating).toFixed(1)}
+              </span>
+            </div>
+            {/* Loose line height keeps Khmer vowels and subscripts from clipping. */}
+            <h2 className="truncate text-base font-black leading-[1.8] text-white sm:text-2xl" style={{ fontFamily: 'Battambang, "Kantumruy Pro", sans-serif' }}>
+              {hero.title}
+            </h2>
+          </div>
+          <button
+            onClick={() => setInList(toggleWatchlist(hero))}
+            aria-label={t.myList}
+            aria-pressed={inList}
+            className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/30 bg-black/40 active:scale-95"
+          >
+            {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          </button>
           <button
             onClick={() => onSelectShow(hero)}
-            aria-label={hero.title}
-            className="absolute right-16 top-1/2 hidden aspect-[2/3] h-[84%] -translate-y-1/2 rotate-2 overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.7)] transition duration-300 hover:rotate-0 sm:block"
+            aria-label={hero.coming_soon ? t.comingSoonLabel : t.play}
+            className="pointer-events-auto flex h-10 w-12 shrink-0 items-center justify-center rounded-md bg-[#8FD3FF] text-[#06101F] active:scale-95"
           >
-            <img src={poster} alt="" className="h-full w-full object-cover" draggable={false} />
+            {hero.coming_soon ? <Clock className="h-5 w-5" /> : <Play className="h-5 w-5 fill-current" />}
           </button>
-        )}
-
-        <div className="absolute inset-x-0 bottom-0 p-4 sm:inset-y-0 sm:flex sm:max-w-[58%] sm:flex-col sm:justify-center sm:p-10">
-          <div className="mb-2 flex flex-wrap items-center gap-1.5">
-            {heroRank && !hero.coming_soon && <Badge tone="info">TOP #{heroRank}</Badge>}
-            {hero.coming_soon ? (
-              <Badge tone="mark" icon={<Clock className="h-3 w-3" />}>{t.comingSoonLabel}</Badge>
-            ) : heroIsFree ? (
-              <Badge tone="free">{t.freeBadge}</Badge>
-            ) : heroIsMovie ? (
-              <Badge tone="price">{t.movieOneOff}</Badge>
-            ) : (
-              <Badge tone="vip" icon={<Crown className="h-3 w-3" />}>{t.vipBadge ?? 'VIP'}</Badge>
-            )}
-          </div>
-          {/* Loose line height keeps Khmer vowels and subscripts from clipping. */}
-          <h2 className="line-clamp-2 text-2xl font-black leading-[1.5] sm:text-4xl" style={{ fontFamily: 'Battambang, "Kantumruy Pro", sans-serif' }}>
-            {hero.title}
-          </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#B8C7E0] sm:text-sm">
-            <span className="flex items-center gap-1 text-[#F5C563]">
-              <Star className="h-3.5 w-3.5 fill-[#F5C563]" /> {Number(hero.rating).toFixed(1)}
-            </span>
-            {hero.release_year && <span>{hero.release_year}</span>}
-            <span>{hero.type === 'movie' ? t.movie : t.series}</span>
-            {heroGenre && <span className="truncate">{heroGenre}</span>}
-            {hero.type === 'series' && hero.status !== 'completed' && <span className="text-[#8FD3FF]">{t.ongoing}</span>}
-          </div>
-          <div className="mt-3 flex items-center gap-2 sm:mt-5">
-            <button
-              onClick={() => onSelectShow(hero)}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#8FD3FF] px-6 py-2.5 text-sm font-black text-[#06101F] transition hover:bg-[#BDE6FF] active:scale-95 sm:flex-none"
-            >
-              {hero.coming_soon ? <Clock className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
-              {hero.coming_soon ? t.comingSoonLabel : t.play}
-            </button>
-            <button
-              onClick={() => setInList(toggleWatchlist(hero))}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold backdrop-blur-sm transition hover:bg-white/20 active:scale-95 sm:flex-none"
-            >
-              {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              {t.myList}
-            </button>
-          </div>
         </div>
 
         {shows.length > 1 && (
-          <>
-            <button onClick={onPrev} aria-label="Previous" className="absolute left-2 top-3 hidden h-9 w-9 items-center justify-center rounded-full bg-black/45 hover:bg-black/70 md:flex">
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button onClick={onNext} aria-label="Next" className="absolute right-2 top-3 hidden h-9 w-9 items-center justify-center rounded-full bg-black/45 hover:bg-black/70 md:flex">
-              <ChevronRight className="h-5 w-5" />
-            </button>
-            <div className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden bg-white/10">
-              <div key={index} className="hero-progress-fill h-full bg-[#8FD3FF]" style={{ animationDuration: `${HERO_AUTO_MS}ms` }} />
-            </div>
-          </>
+          <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
+            <div key={index} className="hero-progress-fill h-full bg-[#8FD3FF]" style={{ animationDuration: `${HERO_AUTO_MS}ms` }} />
+          </div>
         )}
       </div>
 
       {shows.length > 1 && (
-        <div ref={stripRef} className="strip-fade no-scrollbar mt-3 flex gap-2.5 overflow-x-auto overscroll-x-contain px-2 py-2">
+        <div ref={stripRef} className="no-scrollbar mt-3 flex snap-x gap-2 overflow-x-auto overscroll-x-contain py-3">
           {shows.map((s, i) => (
             <button
               key={s.id}
-              onClick={() => onGoTo(i)}
+              onClick={() => (i === index ? onSelectShow(s) : onGoTo(i))}
               aria-label={s.title}
               aria-current={i === index}
-              className={`aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-xl transition duration-300 sm:w-[72px] ${
-                i === index ? '-translate-y-1 ring-2 ring-[#8FD3FF] shadow-[0_8px_22px_rgba(143,211,255,0.35)]' : 'ring-1 ring-white/10'
+              className={`aspect-[2/3] w-[calc((100%-1rem)/3)] shrink-0 snap-center overflow-hidden rounded-lg transition duration-300 ${
+                i === index ? 'ring-2 ring-[#8FD3FF] shadow-[0_8px_22px_rgba(143,211,255,0.35)]' : 'ring-1 ring-white/10'
               }`}
             >
               <img src={s.poster_url ?? s.banner_url ?? ''} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" draggable={false} />
