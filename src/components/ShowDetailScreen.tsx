@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import EpisodeVideoThumb from '@/components/EpisodeVideoThumb';
 import {
   ArrowLeft,
   Play,
@@ -29,6 +30,8 @@ interface ShowDetailScreenProps {
   /** Opens the $1 purchase modal for this show. Only relevant when
    *  show.type === 'movie' && !show.is_free && not already purchased. */
   onRequestPurchase?: (show: Show) => void;
+  /** Admins see a video frame on each episode to check its link. */
+  isAdmin?: boolean;
 }
 
 export default function ShowDetailScreen({
@@ -39,6 +42,7 @@ export default function ShowDetailScreen({
   subscribed,
   purchasedMovieIds,
   onRequestPurchase,
+  isAdmin,
 }: ShowDetailScreenProps) {
   const { lang } = useLang();
   const t = appText[lang];
@@ -293,7 +297,8 @@ export default function ShowDetailScreen({
               </p>
             ) : (
               <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5 lg:grid-cols-7">
-                {episodes.map((ep) => {
+                {/* Newest first. `episodes` itself stays oldest-first for the Play ep 1 button. */}
+                {[...episodes].reverse().map((ep) => {
                   // `shows.is_free` means the WHOLE show is free — that is
                   // what free-content-addition.sql documents it as, and what
                   // the FREE badge on every card and the home screen's free
@@ -321,6 +326,7 @@ export default function ShowDetailScreen({
                         decoding="async"
                         className={`h-full w-full object-cover ${locked ? 'brightness-50' : ''}`}
                       />
+                      {isAdmin && <EpisodeVideoThumb url={ep.video_url ?? null} />}
                       {locked && (
                         <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#F5C563]">
                           <Lock className="h-3 w-3 text-[#211A0E]" strokeWidth={2.5} />
