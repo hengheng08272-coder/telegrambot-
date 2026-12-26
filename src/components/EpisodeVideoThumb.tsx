@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function EpisodeVideoThumb({ url }: { url: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
 
   useEffect(() => {
@@ -17,6 +18,17 @@ export default function EpisodeVideoThumb({ url }: { url: string | null }) {
 
   useEffect(() => setState('loading'), [url]);
 
+  // Removing a <video> does not stop its download. Empty it first, so these
+  // checks don't compete with the episode the viewer just opened.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    return () => {
+      v.removeAttribute('src');
+      v.load();
+    };
+  }, [near, url]);
+
   const label = !url ? 'NO LINK' : state === 'ok' ? 'VIDEO ✓' : state === 'error' ? 'NO VIDEO' : '…';
   const tone = state === 'ok' && url ? 'bg-[#2FD98C] text-black' : !url || state === 'error' ? 'bg-[#E5484D] text-white' : 'bg-black/70 text-white';
 
@@ -24,6 +36,7 @@ export default function EpisodeVideoThumb({ url }: { url: string | null }) {
     <div ref={ref} className="pointer-events-none absolute inset-0">
       {url && near && (
         <video
+          ref={videoRef}
           src={`${url}#t=5`}
           muted
           playsInline

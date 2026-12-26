@@ -103,6 +103,7 @@ export default function VideoPlayerScreen({
   const lastSaveRef = useRef(0);
   // Episodes already given their one silent recovery, so a dead file can't loop.
   const stallRetried = useRef('');
+  const lastDataRef = useRef(0);
   const errorRetried = useRef('');
   const [urlNonce, setUrlNonce] = useState(0);
   const tapRef = useRef<{ time: number; side: 'left' | 'right' | null }>({ time: 0, side: null });
@@ -544,19 +545,18 @@ export default function VideoPlayerScreen({
     }
   }, [playUrl, reloadNonce]);
 
-  // A connection that hangs often recovers on a fresh request. If 12s of
-  // buffering brought no new data, reload once; the saved position resumes it.
+  // A connection that goes silent often recovers on a fresh request. Reload
+  // once, only if NO bytes arrived for 20s. A slow download keeps firing
+  // progress events and is left alone, because restarting it loses the work.
   useEffect(() => {
-    const v = videoRef.current;
-    if (!buffering || !v || stallRetried.current === episode.id) return;
-    const end = () => (v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0);
-    const before = end();
-    const id = window.setTimeout(() => {
-      if (end() > before + 0.5) return;
+    if (!buffering || stallRetried.current === episode.id) return;
+    lastDataRef.current = Date.now();
+    const id = window.setInterval(() => {
+      if (stallRetried.current === episode.id || Date.now() - lastDataRef.current < 20_000) return;
       stallRetried.current = episode.id;
       setReloadNonce((n) => n + 1);
-    }, 12_000);
-    return () => window.clearTimeout(id);
+    }, 2_000);
+    return () => window.clearInterval(id);
   }, [buffering, episode.id]);
 
   // Eight seconds of unbroken buffering is the point where a viewer
@@ -794,6 +794,7 @@ export default function VideoPlayerScreen({
           ref={videoRef}
           className={`h-full w-full ${fillScreen ? 'object-cover' : 'object-contain'}`}
           autoPlay
+          poster={episode.thumbnail_url ?? show.banner_url ?? show.poster_url ?? undefined}
           preload="auto"
           playsInline
           controlsList="nodownload noremoteplayback noplaybackrate"
@@ -805,6 +806,7 @@ export default function VideoPlayerScreen({
           onPause={() => setPlaying(false)}
           onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
           onProgress={(e) => {
+            lastDataRef.current = Date.now();
             // How far ahead of the playhead the network has actually
             // buffered — drawn behind the played range so a stall reads as
             // "still loading" instead of "the app froze".
