@@ -101,6 +101,10 @@ export default function VideoPlayerScreen({
   const hideTimer = useRef<number | null>(null);
   const hlsRef = useRef<Hls | null>(null);
   const lastSaveRef = useRef(0);
+  // Episodes already given their one silent recovery, so a dead file can't loop.
+  const stallRetried = useRef('');
+  const errorRetried = useRef('');
+  const [urlNonce, setUrlNonce] = useState(0);
   const tapRef = useRef<{ time: number; side: 'left' | 'right' | null }>({ time: 0, side: null });
   const tapTimeoutRef = useRef<number | null>(null);
   const autoAdvanceTimer = useRef<number | null>(null);
@@ -406,7 +410,7 @@ export default function VideoPlayerScreen({
     return () => {
       cancelled = true;
     };
-  }, [episode.id, episode.video_url]);
+  }, [episode.id, episode.video_url, urlNonce]);
 
   // Silent watch-session log — one row per episode open, no visible
   // watermark on the video itself. If content ever leaks, this narrows
@@ -539,6 +543,21 @@ export default function VideoPlayerScreen({
       v.src = url;
     }
   }, [playUrl, reloadNonce]);
+
+  // A connection that hangs often recovers on a fresh request. If 12s of
+  // buffering brought no new data, reload once; the saved position resumes it.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!buffering || !v || stallRetried.current === episode.id) return;
+    const end = () => (v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0);
+    const before = end();
+    const id = window.setTimeout(() => {
+      if (end() > before + 0.5) return;
+      stallRetried.current = episode.id;
+      setReloadNonce((n) => n + 1);
+    }, 12_000);
+    return () => window.clearTimeout(id);
+  }, [buffering, episode.id]);
 
   // Eight seconds of unbroken buffering is the point where a viewer
   // decides the episode is broken and starts tapping through the list —
@@ -775,6 +794,7 @@ export default function VideoPlayerScreen({
           ref={videoRef}
           className={`h-full w-full ${fillScreen ? 'object-cover' : 'object-contain'}`}
           autoPlay
+          preload="auto"
           playsInline
           controlsList="nodownload noremoteplayback noplaybackrate"
           disablePictureInPicture
@@ -825,7 +845,16 @@ export default function VideoPlayerScreen({
           }}
           onWaiting={() => setBuffering(true)}
           onPlaying={() => setBuffering(false)}
-          onError={() => setLoadError(true)}
+          onCanPlay={() => setBuffering(false)}
+          onError={() => {
+            // First failure: ask for a fresh link (signed links expire).
+            if (errorRetried.current !== episode.id) {
+              errorRetried.current = episode.id;
+              setUrlNonce((n) => n + 1);
+            } else {
+              setLoadError(true);
+            }
+          }}
           onEnded={() => {
             localStorage.removeItem(RESUME_KEY(episode.id));
             if (nextEpisode && onSwitchEpisode) {
@@ -867,7 +896,7 @@ export default function VideoPlayerScreen({
         {/* Resolving playback URL */}
         {resolving && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black">
-            <Loader2 className="h-8 w-8 animate-spin text-[#2050D8]" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#8FD3FF]" />
           </div>
         )}
 
@@ -888,7 +917,7 @@ export default function VideoPlayerScreen({
         {/* Buffering spinner — and, once it has gone on too long, words. */}
         {buffering && !loadError && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-            <div className="pointer-events-none h-14 w-14 animate-spin rounded-full border-2 border-white/15 border-t-[#2050D8]" />
+            <div className="pointer-events-none h-14 w-14 animate-spin rounded-full border-2 border-white/15 border-t-[#8FD3FF]" />
             {slowBuffer && (
               <div className="px-8 text-center">
                 <p className="text-[13px] font-semibold leading-[1.7] text-white/80">
@@ -1004,7 +1033,7 @@ export default function VideoPlayerScreen({
               </button>
             )}
             <div className="min-w-0 flex-1 pt-0.5">
-              <p className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4E86FF]">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8FD3FF]">
                 {show.title}
               </p>
               <h2 className="truncate text-base font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-xl">
@@ -1135,7 +1164,7 @@ export default function VideoPlayerScreen({
                     setSpeedOpen((o) => !o);
                   }}
                   className={`player-btn hidden h-10 min-w-10 px-2 text-[11px] font-bold sm:inline-flex ${
-                    speed !== 1 ? 'text-[#4E86FF]' : ''
+                    speed !== 1 ? 'text-[#8FD3FF]' : ''
                   }`}
                   aria-label={t.playbackSpeed}
                   title={t.playbackSpeed}
@@ -1161,7 +1190,7 @@ export default function VideoPlayerScreen({
                           }}
                           className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                             s === speed
-                              ? 'bg-[#2050D8]/15 text-[#93B2FF]'
+                              ? 'bg-[#8FD3FF]/15 text-[#93B2FF]'
                               : 'bg-white/[0.06] text-white/75 hover:bg-white/10'
                           }`}
                         >
@@ -1200,7 +1229,7 @@ export default function VideoPlayerScreen({
               {nextEpisode && onSwitchEpisode && (
                 <button
                   onClick={() => onSwitchEpisode(nextEpisode)}
-                  className="player-btn h-10 gap-1 bg-[#2050D8]/25 px-3 text-[11px] font-bold text-white ring-1 ring-inset ring-[#2050D8]/45"
+                  className="player-btn h-10 gap-1 bg-[#8FD3FF]/25 px-3 text-[11px] font-bold text-white ring-1 ring-inset ring-[#8FD3FF]/45"
                   aria-label={t.nextEpisode}
                   title={t.nextEpisode}
                 >
@@ -1224,14 +1253,14 @@ export default function VideoPlayerScreen({
                     setMoreOpen((o) => !o);
                   }}
                   className={`player-btn relative h-10 w-10 ${
-                    fillScreen ? 'text-[#4E86FF]' : ''
+                    fillScreen ? 'text-[#8FD3FF]' : ''
                   }`}
                   aria-label={t.moreOptions}
                   title={t.moreOptions}
                 >
                   <MoreVertical className="h-[18px] w-[18px]" />
                   {fillScreen && (
-                    <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#2050D8]" />
+                    <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#8FD3FF]" />
                   )}
                 </button>
                 {moreOpen && (
@@ -1269,7 +1298,7 @@ export default function VideoPlayerScreen({
                             }}
                             className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                               sp === speed
-                                ? 'bg-[#2050D8]/20 text-[#93B2FF]'
+                                ? 'bg-[#8FD3FF]/20 text-[#93B2FF]'
                                 : 'bg-white/[0.06] text-white/75 hover:bg-white/10'
                             }`}
                           >
@@ -1325,7 +1354,7 @@ export default function VideoPlayerScreen({
               className="h-14 w-14 shrink-0 rounded-xl object-cover"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#4E86FF]">{t.upNext}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#8FD3FF]">{t.upNext}</p>
               <p className="truncate text-xs font-semibold text-white">
                 {t.episodeLabel} {nextEpisode.episode_number}: {nextEpisode.title}
               </p>
@@ -1380,7 +1409,7 @@ export default function VideoPlayerScreen({
                       }}
                       className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${
                         isCurrent
-                          ? 'border-[#2050D8]/45 bg-[#2050D8]/[0.12] shadow-[0_0_22px_rgba(32,80,216,0.18)]'
+                          ? 'border-[#8FD3FF]/45 bg-[#8FD3FF]/[0.12] shadow-[0_0_22px_rgba(32,80,216,0.18)]'
                           : 'border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08]'
                       }`}
                     >
@@ -1395,7 +1424,7 @@ export default function VideoPlayerScreen({
                         </p>
                         {ep.duration && <p className="text-[11px] text-white/40">{ep.duration} min</p>}
                       </div>
-                      {isCurrent && <Check className="h-4 w-4 shrink-0 text-[#2050D8]" />}
+                      {isCurrent && <Check className="h-4 w-4 shrink-0 text-[#8FD3FF]" />}
                     </button>
                   );
                 })}
