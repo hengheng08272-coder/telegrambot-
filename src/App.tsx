@@ -453,6 +453,7 @@ function App() {
           onOpenSpin={() => setShowSpin(true)}
           onOpenLegal={() => setScreen({ name: 'legal' })}
           onAdminSecretTap={() => setScreen({ name: 'auth', mode: 'signin' })}
+          onOpenAdmin={isAdmin ? () => setScreen({ name: 'admin' }) : undefined}
         />
         {showSpin && (
           <LuckyDrawModal
