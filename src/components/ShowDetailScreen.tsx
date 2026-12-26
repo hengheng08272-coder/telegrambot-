@@ -340,7 +340,7 @@ export default function ShowDetailScreen({
                         decoding="async"
                         className={`h-full w-full object-cover ${locked ? 'brightness-50' : ''}`}
                       />
-                      {isAdmin && <EpisodeVideoThumb url={ep.video_url ?? null} />}
+                      {isAdmin && <EpisodeVideoThumb episodeId={ep.id} url={ep.video_url ?? null} saved={Boolean(ep.thumbnail_url)} />}
                       {locked && (
                         <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#F5C563]">
                           <Lock className="h-3 w-3 text-[#211A0E]" strokeWidth={2.5} />

@@ -1,53 +1,92 @@
 import { useEffect, useRef, useState } from 'react';
+import { supabase } from '@/lib/supabase/supabaseClient';
 
-/** Admin check: shows a real frame from the episode's video, or says it has none.
- *  The video only loads while the card is near the screen, to save data. */
-export default function EpisodeVideoThumb({ url }: { url: string | null }) {
+interface Props {
+  episodeId: string;
+  url: string | null;
+  /** True once the episode has a stored picture: no video needs loading. */
+  saved: boolean;
+}
+
+/** Admin only. Takes one frame from the episode's video and stores it as the
+ *  episode picture, so everyone gets it instantly from then on. */
+export default function EpisodeVideoThumb({ episodeId, url, saved }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [seen, setSeen] = useState(false);
+  // Reading pixels needs CORS on the video host. Without it, show the frame only.
+  const [cors, setCors] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [shot, setShot] = useState('');
+  const captured = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: '100px' });
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setSeen(true);
+      io.disconnect();
+    }, { rootMargin: '100px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  useEffect(() => setState('loading'), [url]);
+  const loading = Boolean(url) && seen && !saved && !shot && !failed;
 
-  // Removing a <video> does not stop its download. Empty it first, so these
-  // checks don't compete with the episode the viewer just opened.
+  // Removing a <video> does not stop its download, so empty it first.
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!loading || !v) return;
     return () => {
       v.removeAttribute('src');
       v.load();
     };
-  }, [near, url]);
+  }, [loading, cors]);
 
-  const label = !url ? 'NO LINK' : state === 'ok' ? 'VIDEO ✓' : state === 'error' ? 'NO VIDEO' : '…';
-  const tone = state === 'ok' && url ? 'bg-[#2FD98C] text-black' : !url || state === 'error' ? 'bg-[#E5484D] text-white' : 'bg-black/70 text-white';
+  const capture = () => {
+    const v = videoRef.current;
+    if (!v || !cors || captured.current || !v.videoWidth || v.readyState < 2) return;
+    captured.current = true;
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 270;
+    canvas.getContext('2d')?.drawImage(v, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const path = `ep-thumb-${episodeId}.jpg`;
+      const up = await supabase.storage.from('posters').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+      if (up.error) return console.warn('thumbnail upload failed', up.error.message);
+      const publicUrl = supabase.storage.from('posters').getPublicUrl(path).data.publicUrl;
+      const { error } = await supabase.from('episodes').update({ thumbnail_url: publicUrl }).eq('id', episodeId);
+      if (error) return console.warn('thumbnail save failed', error.message);
+      setShot(publicUrl);
+    }, 'image/jpeg', 0.75);
+  };
 
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0">
-      {url && near && (
+      {shot && <img src={shot} alt="" className="h-full w-full object-cover" />}
+      {loading && (
         <video
+          key={cors ? 'cors' : 'plain'}
           ref={videoRef}
+          crossOrigin={cors ? 'anonymous' : undefined}
           src={`${url}#t=5`}
           muted
           playsInline
           preload="metadata"
-          onLoadedData={() => setState('ok')}
-          onLoadedMetadata={() => setState('ok')}
-          onError={() => setState('error')}
-          className={`h-full w-full object-cover ${state === 'ok' ? '' : 'opacity-0'}`}
+          onLoadedData={capture}
+          onSeeked={capture}
+          onError={() => (cors ? setCors(false) : setFailed(true))}
+          className="h-full w-full object-cover"
         />
       )}
-      <span className={`absolute left-1 top-1 rounded px-1.5 py-0.5 text-[9px] font-black ${tone}`}>{label}</span>
+      {(!url || failed) && (
+        <span className="absolute left-1 top-1 rounded bg-[#E5484D] px-1.5 py-0.5 text-[9px] font-black text-white">
+          {url ? 'NO VIDEO' : 'NO LINK'}
+        </span>
+      )}
     </div>
   );
 }
