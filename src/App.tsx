@@ -483,6 +483,7 @@ function App() {
           subscribed={subscribed}
           purchasedMovieIds={purchasedMovies}
           onRequestPurchase={(s) => setShowBuyMovie(s)}
+          isAdmin={isAdmin}
         />
         {showBuyMovie && (
           <MoviePurchaseModal
