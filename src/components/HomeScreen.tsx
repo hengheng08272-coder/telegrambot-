@@ -509,62 +509,6 @@ export default function HomeScreen({
           {/* Brand mark — Anajak Donghua. Compact, never crowds the avatar. */}
           <BrandLogo size={26} showWordmark className="hidden shrink-0 sm:flex" />
           <BrandLogo size={24} className="shrink-0 sm:hidden" />
-          {/* Identity — avatar + username, borderless at rest. The
-              Telegram app-icon button that used to sit here was removed
-              earlier: Telegram already prints "Anajak Donghua mini app" above,
-              so it was a third piece of branding pushing the person's own
-              name off-screen on narrow phones. */}
-          <button
-            onClick={onOpenProfile}
-            aria-label={t.navAccount}
-            className="flex shrink-0 items-center gap-1.5 rounded-full py-1 pr-1 transition hover:bg-[#F5F1E8]/[0.04] sm:gap-2"
-          >
-            <div className={`relative h-7 w-7 shrink-0 rounded-full sm:h-8 sm:w-8 ${subscribed ? 'shadow-glow-gold' : ''}`}>
-              <div
-                className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full ring-2 ${
-                  subscribed ? 'ring-[#F5C563]' : 'ring-[#E5B84B]/30'
-                }`}
-              >
-                {telegramProfile?.photoUrl ? (
-                  <img
-                    src={telegramProfile.photoUrl}
-                    alt=""
-                    draggable={false}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src="/assets/images/icon-192.png"
-                    alt=""
-                    draggable={false}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-              {subscribed && (
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-vip-gradient ring-2 ring-[#070707]">
-                  <Crown className="h-2 w-2 text-black" />
-                </span>
-              )}
-              {rewardsAvailable === 'spin-ready' && (
-                <span
-                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-glow-pulse rounded-full bg-[#FF6B60] ring-2 ring-[#070707]"
-                  aria-hidden
-                />
-              )}
-            </div>
-            {(telegramProfile?.username || telegramProfile?.fullName) && (
-              <span className="max-w-[64px] truncate text-xs font-bold text-white xs:max-w-[92px] sm:max-w-[130px]">
-                {telegramProfile.username ? `@${telegramProfile.username}` : telegramProfile.fullName}
-              </span>
-            )}
-          </button>
-
-          {/* Divider — marks where "browse" ends and personal/account
-              utility begins. One hairline does this instead of boxing
-              every control that follows it. */}
-          <span className="hidden h-5 w-px shrink-0 bg-white/10 sm:block" aria-hidden />
-
           {/* Nav links — scrolls horizontally instead of wrapping/breaking
               on the narrowest phones, but fits on one line on anything
               typical. */}
@@ -616,62 +560,14 @@ export default function HomeScreen({
             />
           </div>
 
-          {/* Bell + VIP — per the requested header layout (logo · bell ·
-              VIP), kept visible on every screen size and every scroll
-              position, not just the bottom utility bar. */}
-          <NotificationBell title={t.notifications ?? 'Notifications'} emptyLabel={t.noNotifications ?? ''} />
-
-          {/* Talk to a person. Payments are the one thing here that can
-              go wrong in a way no screen can fix by itself — a transfer
-              that never confirmed, a title still locked — and until now
-              the only route to the admin was buried inside the subscribe
-              sheet, which is exactly where somebody who has already paid
-              is least likely to look again. A headset rather than a
-              speech bubble: a chat icon next to a bell reads as "app
-              messages", not as "a human will answer you". */}
+          {/* One door to the account on wide screens; phones use the bottom tab.
+              Alerts, support, admin and VIP all live on that screen. */}
           <button
-            onClick={openAdminChat}
-            aria-label={`${t.supportLabel ?? 'Support'} @${getAdminUsername()}`}
-            title={`${t.supportLabel ?? 'Support'} · @${getAdminUsername()}`}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#A8A29E] transition hover:bg-[#4E86FF]/10 hover:text-[#8FB4FF] active:scale-90"
+            onClick={onOpenProfile}
+            aria-label={t.navAccount}
+            className="hidden h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-white/20 transition hover:ring-[#8FD3FF] sm:block"
           >
-            <Headset className="h-[18px] w-[18px]" />
-          </button>
-
-          {/* The way into the admin panel from a phone. The only door
-              used to be the desktop password screen, so an
-              administrator signed in from Telegram held the rights with
-              no way to reach them. */}
-          {onOpenAdmin && (
-            <button
-              onClick={onOpenAdmin}
-              aria-label={t.adminPanel ?? 'Admin'}
-              title={t.adminPanel ?? 'Admin'}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#2FD98C] transition hover:bg-[#2FD98C]/10 active:scale-90"
-            >
-              <ShieldCheck className="h-[18px] w-[18px]" />
-            </button>
-          )}
-
-          <button
-            onClick={onOpenSubscription}
-            aria-label={t.premium}
-            className={
-              subscribed
-                ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#F5C563] transition hover:bg-[#F5C563]/10'
-                : 'flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-black text-white transition active:scale-95 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs'
-            }
-            // Gold still marks VIP status (the crown, once they have it);
-            // red marks the action that takes money, here and inside the
-            // checkout this button opens.
-            style={
-              subscribed
-                ? undefined
-                : { backgroundImage: 'linear-gradient(135deg, var(--co-brand) 0%, var(--co-brand-deep) 100%)' }
-            }
-          >
-            <Crown className={subscribed ? 'h-4 w-4' : 'h-3 w-3 sm:h-3.5 sm:w-3.5'} />
-            {!subscribed && (t.vipBadge ?? 'VIP')}
+            <img src={telegramProfile?.photoUrl ?? '/assets/images/icon-192.png'} alt="" draggable={false} className="h-full w-full object-cover" />
           </button>
         </div>
       </header>

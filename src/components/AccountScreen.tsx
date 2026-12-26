@@ -13,8 +13,9 @@ import {
   Tag,
   User,
   UserPlus,
+  Headset,
 } from 'lucide-react';
-import { getCurrentTelegramProfile, shareReferralLink } from '@/lib/telegram';
+import { getAdminUsername, getCurrentTelegramProfile, openAdminChat, shareReferralLink } from '@/lib/telegram';
 import {
   getEffectivePricingTiers,
   getSubscriptionDetail,
@@ -25,6 +26,7 @@ import { getAvailableBonusSpin, type BonusSpinInfo } from '@/lib/spin';
 import { getReferralStats, type ReferralStats } from '@/lib/referral';
 import { useLang } from '@/lib/useLang';
 import { appText } from '@/lib/appTranslations';
+import NotificationBell from '@/components/NotificationBell';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 interface Props {
@@ -37,9 +39,11 @@ interface Props {
    *  times in quick succession — the hidden admin entry point, moved
    *  here from the home header so it lives on the account screen. */
   onAdminSecretTap?: () => void;
+  /** Set only for admins. */
+  onOpenAdmin?: () => void;
 }
 
-export default function AccountScreen({ onBack, onOpenWatchlist, onOpenSubscription, onOpenSpin, onOpenLegal, onAdminSecretTap }: Props) {
+export default function AccountScreen({ onBack, onOpenWatchlist, onOpenSubscription, onOpenSpin, onOpenLegal, onAdminSecretTap, onOpenAdmin }: Props) {
   const [status, setStatus] = useState<SubscriptionDetail | null>(null);
   const [tiers, setTiers] = useState<PricingTier[]>([]);
   const [bonusInfo, setBonusInfo] = useState<BonusSpinInfo | null>(null);
@@ -132,6 +136,9 @@ export default function AccountScreen({ onBack, onOpenWatchlist, onOpenSubscript
           <ArrowLeft className="h-4 w-4" />
         </button>
         <h1 className="text-sm font-bold">គណនីរបស់ខ្ញុំ</h1>
+        <div className="ml-auto">
+          <NotificationBell title={t.notifications ?? 'Notifications'} emptyLabel={t.noNotifications ?? ''} />
+        </div>
       </div>
 
       <div className="px-4 py-6 fade-up">
@@ -152,6 +159,26 @@ export default function AccountScreen({ onBack, onOpenWatchlist, onOpenSubscript
             className="mx-auto h-14 w-auto opacity-90 sm:h-16"
           />
         </button>
+
+        <div className="mb-4 flex gap-2">
+          <button
+            onClick={openAdminChat}
+            title={`@${getAdminUsername()}`}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] py-3 text-xs font-bold transition hover:bg-white/[0.1]"
+          >
+            <Headset className="h-4 w-4 text-[#8FD3FF]" />
+            {t.supportLabel ?? 'Support'}
+          </button>
+          {onOpenAdmin && (
+            <button
+              onClick={onOpenAdmin}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#2FD98C]/30 bg-[#2FD98C]/10 py-3 text-xs font-bold transition hover:bg-[#2FD98C]/20"
+            >
+              <ShieldCheck className="h-4 w-4 text-[#2FD98C]" />
+              {t.adminPanel ?? 'Admin'}
+            </button>
+          )}
+        </div>
 
         {/* Identity — a wide "VIP card" style block (photo + name/handle
             side by side) instead of a stacked, centered column, echoing
