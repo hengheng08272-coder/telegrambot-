@@ -6,8 +6,6 @@ import {
   Eye,
   Calendar,
   Building2,
-  Clock,
-  ChevronRight,
   Lock,
   UserPlus,
 } from 'lucide-react';
@@ -294,7 +292,7 @@ export default function ShowDetailScreen({
                 {show.coming_soon ? `🎬 ${t.comingSoonLabel}` : t.noEpisodes}
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5 lg:grid-cols-7">
                 {episodes.map((ep) => {
                   // `shows.is_free` means the WHOLE show is free — that is
                   // what free-content-addition.sql documents it as, and what
@@ -308,71 +306,35 @@ export default function ShowDetailScreen({
                   <button
                     key={ep.id}
                     onClick={() => detail && onPlayEpisode(ep, detail)}
-                    className={`group flex w-full items-center gap-4 overflow-hidden rounded-card border p-3 text-left shadow-card transition active:scale-[0.995] ${
-                      locked
-                        ? 'border-[#F5C563]/25 bg-[#1A1710] hover:border-[#F5C563]/60 hover:shadow-glow-gold'
-                        : 'border-white/[0.06] bg-[#0E1017] hover:border-[#2050D8]/35 hover:bg-[#151926]'
-                    }`}
+                    aria-label={`${ep.title}${locked ? ` · ${t.lockedVip}` : ''}`}
+                    className="group min-w-0 text-center active:scale-95"
                   >
-                    <div className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl sm:w-48">
+                    <div
+                      className={`relative aspect-[2/3] overflow-hidden rounded-xl bg-[#0E1017] ring-1 transition ${
+                        locked ? 'ring-[#F5C563]/40' : 'ring-white/15 group-hover:ring-[#8FD3FF]'
+                      }`}
+                    >
                       <img
-                        src={ep.thumbnail_url ?? show.banner_url ?? ''}
-                        alt={ep.title}
+                        src={ep.thumbnail_url ?? show.poster_url ?? show.banner_url ?? ''}
+                        alt=""
                         loading="lazy"
-                        className={`h-full w-full object-cover transition group-hover:scale-105 ${
-                          locked ? 'brightness-[0.45]' : ''
-                        }`}
+                        decoding="async"
+                        className={`h-full w-full object-cover ${locked ? 'brightness-50' : ''}`}
                       />
-                      {locked ? (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/20">
-                          <div
-                            className="flex h-10 w-10 items-center justify-center rounded-full transition group-hover:scale-110"
-                            style={{
-                              background: 'linear-gradient(145deg, #F8DCA0 0%, #F5C563 45%, #8F6425 100%)',
-                              boxShadow: '0 0 18px rgba(245,197,99,0.55)',
-                            }}
-                          >
-                            <Lock className="h-4 w-4 text-[#211A0E]" strokeWidth={2.5} />
-                          </div>
-                          <span className="rounded-md bg-black/60 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-[#F5C563]">
-                            {t.lockedVip}
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition group-hover:opacity-100">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-gradient shadow-[0_0_24px_rgba(32,80,216,0.55)]">
-                            <Play className="h-4 w-4 fill-white text-white" />
-                          </div>
-                        </div>
+                      {locked && (
+                        <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#F5C563]">
+                          <Lock className="h-3 w-3 text-[#211A0E]" strokeWidth={2.5} />
+                        </span>
+                      )}
+                      {ep.duration && (
+                        <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          {fmtDuration(ep.duration)}
+                        </span>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[#9AA4BD]">
-                          {t.epShort} {ep.episode_number}
-                        </span>
-                        {ep.duration && (
-                          <span className="flex items-center gap-1 text-xs text-[#6A7591]">
-                            <Clock className="h-3 w-3" /> {fmtDuration(ep.duration)}
-                          </span>
-                        )}
-                        {locked && (
-                          <span
-                            className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#211A0E]"
-                            style={{ background: 'linear-gradient(90deg,#F5C563,#C08F33)' }}
-                          >
-                            <Lock className="h-2.5 w-2.5" /> {t.lockedVip}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="mt-0.5 truncate text-base font-semibold text-white transition group-hover:text-[#4E86FF]">
-                        {ep.title}
-                      </h3>
-                      <p className="mt-1 line-clamp-1 text-sm text-[#9AA4BD]">
-                        {locked ? t.lockedUnlockHint : ep.description}
-                      </p>
-                    </div>
-                    <ChevronRight className="hidden h-5 w-5 shrink-0 text-[#6A7591] transition group-hover:text-[#2050D8] sm:block" />
+                    <span className={`mt-1.5 block truncate text-xs font-black ${locked ? 'text-[#F5C563]' : 'text-white'}`}>
+                      EP {String(ep.episode_number).padStart(3, '0')}
+                    </span>
                   </button>
                   );
                 })}
