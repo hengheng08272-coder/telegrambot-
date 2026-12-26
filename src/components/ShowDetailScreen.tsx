@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Bookmark, Share2, SquarePen } from 'lucide-react';
+import { isInWatchlist, toggleWatchlist } from '@/lib/watchlist';
+import { openAdminChat } from '@/lib/telegram';
 import EpisodeVideoThumb from '@/components/EpisodeVideoThumb';
 import {
   ArrowLeft,
@@ -51,6 +54,8 @@ export default function ShowDetailScreen({
   const [related, setRelated] = useState<ShowWithGenres[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(() => isInWatchlist(show.id));
+  useEffect(() => setSaved(isInWatchlist(show.id)), [show.id]);
   const [inviteState, setInviteState] = useState<'idle' | 'sent'>('idle');
 
   const handleInvite = async () => {
@@ -282,6 +287,20 @@ export default function ShowDetailScreen({
         {/* Episodes */}
         {show.type !== 'movie' && (
           <div className="mt-12">
+            <div className="mb-6 grid grid-cols-3 text-center text-xs font-bold">
+              <button onClick={() => setSaved(toggleWatchlist(show))} aria-pressed={saved} className="flex flex-col items-center gap-2 py-2 active:scale-95">
+                <Bookmark className={`h-5 w-5 ${saved ? 'fill-[#8FD3FF] text-[#8FD3FF]' : ''}`} />
+                Bookmark
+              </button>
+              <button onClick={openAdminChat} className="flex flex-col items-center gap-2 py-2 active:scale-95">
+                <SquarePen className="h-5 w-5" />
+                Feedback
+              </button>
+              <button onClick={handleInvite} className="flex flex-col items-center gap-2 py-2 active:scale-95">
+                <Share2 className="h-5 w-5" />
+                {inviteState === 'sent' ? '✓' : 'Share'}
+              </button>
+            </div>
             <h2 className="mb-4 text-xl font-bold">{t.episodesHeading}</h2>
             {loading ? (
               <div className="space-y-3">
@@ -296,7 +315,7 @@ export default function ShowDetailScreen({
                 {show.coming_soon ? `🎬 ${t.comingSoonLabel}` : t.noEpisodes}
               </p>
             ) : (
-              <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5 lg:grid-cols-7">
+              <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
                 {/* Newest first. `episodes` itself stays oldest-first for the Play ep 1 button. */}
                 {[...episodes].reverse().map((ep) => {
                   // `shows.is_free` means the WHOLE show is free — that is
@@ -311,16 +330,11 @@ export default function ShowDetailScreen({
                   <button
                     key={ep.id}
                     onClick={() => detail && onPlayEpisode(ep, detail)}
-                    aria-label={`${ep.title}${locked ? ` · ${t.lockedVip}` : ''}`}
-                    className="group min-w-0 text-center active:scale-95"
+                    className="flex w-full items-center gap-4 text-left active:scale-[0.99]"
                   >
-                    <div
-                      className={`relative aspect-[2/3] overflow-hidden rounded-xl bg-[#0E1017] ring-1 transition ${
-                        locked ? 'ring-[#F5C563]/40' : 'ring-white/15 group-hover:ring-[#8FD3FF]'
-                      }`}
-                    >
+                    <div className="relative aspect-video w-[42%] max-w-[190px] shrink-0 overflow-hidden rounded-lg bg-[#0E1017] ring-1 ring-white/10">
                       <img
-                        src={ep.thumbnail_url ?? show.poster_url ?? show.banner_url ?? ''}
+                        src={ep.thumbnail_url ?? show.banner_url ?? show.poster_url ?? ''}
                         alt=""
                         loading="lazy"
                         decoding="async"
@@ -332,15 +346,13 @@ export default function ShowDetailScreen({
                           <Lock className="h-3 w-3 text-[#211A0E]" strokeWidth={2.5} />
                         </span>
                       )}
-                      {ep.duration && (
-                        <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                          {fmtDuration(ep.duration)}
-                        </span>
-                      )}
                     </div>
-                    <span className={`mt-1.5 block truncate text-xs font-black ${locked ? 'text-[#F5C563]' : 'text-white'}`}>
-                      EP {String(ep.episode_number).padStart(3, '0')}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-base font-black text-white">Episode {ep.episode_number}</p>
+                      <p className={`mt-2 text-sm font-bold ${locked ? 'text-[#F5C563]' : 'text-[#B8C7E0]'}`}>
+                        {[ep.duration ? fmtDuration(ep.duration) : '', locked ? t.lockedVip : ''].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
                   </button>
                   );
                 })}
